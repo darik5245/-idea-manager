@@ -74,7 +74,7 @@ export default {
           { role: "system", content: system },
           { role: "user", content: "Рабочее пространство (JSON):\n" + JSON.stringify(compact) + "\n\nЗапрос пользователя:\n" + message }
         ],
-        max_tokens: 1200,
+        max_tokens: 900,
         temperature: 0.3
       });
       const raw = typeof result === "string" ? result :
@@ -88,7 +88,24 @@ export default {
         return json({ reply: raw.slice(0, 5000), actions: [], model: "@cf/zai-org/glm-4.7-flash", provider: "Cloudflare Workers AI" }, 200, corsHeaders);
       }
       const reply = typeof parsed.reply === "string" ? parsed.reply.slice(0, 5000) : "Проверь предложение ниже.";
-      const actions = Array.isArray(parsed.actions) ? parsed.actions.slice(0, 10) : [];
+      const allowedKeys = ["title","category","priority","status","startDate","endDate","budget"];
+      const knownIds = new Set(compact.map(p => p.id));
+      const actions = (Array.isArray(parsed.actions) ? parsed.actions : []).filter(a => {
+        if (!a || typeof a !== "object" || !knownIds.has(String(a.id))) return false;
+        if (a.type === "add_task") return typeof a.text === "string" && a.text.trim().length > 0 && a.text.length <= 500;
+        if (a.type !== "update_project" || !a.changes || typeof a.changes !== "object") return false;
+        const entries = Object.entries(a.changes);
+        if (!entries.length || entries.some(([k]) => !allowedKeys.includes(k))) return false;
+        return entries.every(([k,v]) => {
+          if (k === "title") return typeof v === "string" && v.trim().length > 0 && v.length <= 500;
+          if (k === "category") return typeof v === "string" && v.length <= 80;
+          if (k === "priority") return [1,2,3,"1","2","3"].includes(v);
+          if (k === "status") return ["active","done"].includes(v);
+          if (k === "startDate" || k === "endDate") return typeof v === "string" && (v === "" || /^\\d{4}-\\d{2}-\\d{2}$/.test(v));
+          if (k === "budget") return Number.isFinite(Number(v)) && Number(v) >= 0;
+          return false;
+        });
+      }).slice(0, 10);
       return json({ reply, actions, model: "@cf/zai-org/glm-4.7-flash", provider: "Cloudflare Workers AI" }, 200, corsHeaders);
     } catch (error) {
       const detail = String(error?.message || error || "Workers AI request failed.").slice(0, 500);
