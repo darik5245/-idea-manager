@@ -1,6 +1,5 @@
-const CACHE = "idea-manager-v06";
+const CACHE = "idea-manager-v07";
 const ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg"];
-
 self.addEventListener("install", event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE);
@@ -8,28 +7,22 @@ self.addEventListener("install", event => {
     await self.skipWaiting();
   })());
 });
-
 self.addEventListener("activate", event => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
-    await Promise.all(keys.filter(key => key.startsWith("idea-manager-") && key !== CACHE).map(key => caches.delete(key)));
+    await Promise.all(keys.filter(k => k.startsWith("idea-manager-") && k !== CACHE).map(k => caches.delete(k)));
     await self.clients.claim();
   })());
 });
-
 self.addEventListener("fetch", event => {
   if (event.request.method !== "GET") return;
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
-
-  if (event.request.mode === "navigate" || url.pathname.endsWith(".html") || url.pathname.endsWith(".js") || url.pathname.endsWith(".css")) {
+  if (event.request.mode === "navigate" || /\\.(html|js|css)$/.test(url.pathname)) {
     event.respondWith((async () => {
       try {
-        const response = await fetch(event.request, { cache: "no-store" });
-        if (response && response.ok) {
-          const cache = await caches.open(CACHE);
-          await cache.put(event.request, response.clone());
-        }
+        const response = await fetch(event.request, {cache:"no-store"});
+        if (response.ok) (await caches.open(CACHE)).put(event.request, response.clone());
         return response;
       } catch {
         return (await caches.match(event.request)) || (await caches.match("./index.html"));
@@ -37,15 +30,11 @@ self.addEventListener("fetch", event => {
     })());
     return;
   }
-
   event.respondWith((async () => {
-    const cached = await caches.match(event.request);
-    if (cached) return cached;
+    const hit = await caches.match(event.request);
+    if (hit) return hit;
     const response = await fetch(event.request);
-    if (response && response.ok) {
-      const cache = await caches.open(CACHE);
-      await cache.put(event.request, response.clone());
-    }
+    if (response.ok) (await caches.open(CACHE)).put(event.request, response.clone());
     return response;
   })());
 });
