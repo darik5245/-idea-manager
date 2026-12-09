@@ -116,6 +116,28 @@ $('search').addEventListener('input',render);
 $('today').textContent=new Intl.DateTimeFormat('ru-RU',{day:'numeric',month:'long',year:'numeric'}).format(new Date());
 render();
 
+
+const AI_CONFIG_KEY='im_ai_config_v1';
+function getAIConfig(){try{return JSON.parse(localStorage.getItem(AI_CONFIG_KEY)||'{}')}catch{return {}}}
+function loadAIConfig(){const c=getAIConfig();$('aiEndpoint').value=c.endpoint||'';$('aiAccess').value=c.access||'';$('aiConnection').textContent=c.endpoint&&c.access?'Настройки сохранены':'Не настроено'}
+function aiMessage(role,text){const el=document.createElement('div');el.className='ai-msg '+role;el.textContent=text;$('aiMessages').appendChild(el);el.scrollIntoView({behavior:'smooth',block:'end'})}
+function aiWorkspace(){return ideas.map(i=>({id:i.id,title:i.text,category:i.category,priority:i.priority,status:i.status,startDate:i.startDate||'',endDate:i.endDate||i.deadline||'',budget:Number(i.budget)||0,tasks:(i.tasks||[]).map(t=>({text:t.text,done:!!t.done}))}))}
+async function callIdeaAI(prompt){
+ const c=getAIConfig();if(!c.endpoint||!c.access){$('aiStatus').textContent='Сначала настрой адрес Worker и код доступа.';return}
+ $('aiSend').disabled=true;$('aiAudit').disabled=true;$('aiStatus').textContent='IDEA AI анализирует рабочее пространство…';
+ try{const response=await fetch(c.endpoint.replace(/\/$/, '')+'/api/assistant',{method:'POST',headers:{'Content-Type':'application/json','X-IDEA-ACCESS':c.access},body:JSON.stringify({message:prompt,workspace:aiWorkspace()})});
+ const data=await response.json().catch(()=>({error:'Сервер вернул некорректный ответ'}));if(!response.ok)throw new Error(data.error||('Ошибка сервера '+response.status));
+ aiMessage('assistant',data.reply||'Не удалось получить текстовый ответ.');$('aiStatus').textContent='Ответ получен · '+new Date().toLocaleTimeString('ru-RU');
+ }catch(e){$('aiStatus').textContent='Ошибка подключения';aiMessage('assistant','Не удалось выполнить запрос: '+e.message+'\nПроверь адрес Worker, код доступа и настройки сервера.')}
+ finally{$('aiSend').disabled=false;$('aiAudit').disabled=false}
+}
+$('aiSaveConfig').onclick=()=>{localStorage.setItem(AI_CONFIG_KEY,JSON.stringify({endpoint:$('aiEndpoint').value.trim(),access:$('aiAccess').value.trim()}));loadAIConfig()};
+$('aiSend').onclick=()=>{const p=$('aiPrompt').value.trim();if(!p)return;aiMessage('user',p);$('aiPrompt').value='';callIdeaAI(p)};
+$('aiPrompt').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('aiSend').click()}});
+$('aiAudit').onclick=()=>{const p='Проведи полный аудит рабочего пространства. Найди риски, просрочки, слабые места и составь приоритетный план действий на ближайшие 7 дней.';aiMessage('user',p);callIdeaAI(p)};
+$('aiClear').onclick=()=>{$('aiMessages').innerHTML='';aiMessage('assistant','Диалог очищен. Контекст проектов будет передан при следующем запросе.')};
+loadAIConfig();
+
 window.editIdea=function(id){const i=ideas.find(x=>x.id===id);if(!i)return;editId.value=id;editText.value=i.text||'';editCategory.value=i.category||'Другое';editPriority.value=i.priority||2;editStart.value=i.startDate||'';editEnd.value=i.endDate||i.deadline||'';editBudget.value=i.budget||'';editStatus.value=i.status||'active';editLayer.classList.add('open')};
 closeEdit.onclick=()=>editLayer.classList.remove('open');
 editForm.onsubmit=e=>{e.preventDefault();const i=ideas.find(x=>String(x.id)===editId.value);if(!i)return;i.text=editText.value.trim();i.category=editCategory.value;i.priority=editPriority.value;i.startDate=editStart.value;i.endDate=editEnd.value;i.deadline=i.endDate;i.budget=editBudget.value;i.status=editStatus.value;editLayer.classList.remove('open');persist()};
