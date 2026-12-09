@@ -1,7 +1,7 @@
 /**
  * IDEA MANAGER AI — Cloudflare Worker
  * Secrets required: OPENAI_API_KEY, IDEA_ACCESS_TOKEN
- * Optional vars: OPENAI_MODEL (defaults to gpt-5.4), ALLOWED_ORIGIN
+ * Optional vars: OPENAI_MODEL (defaults to gpt-6.2-astra), ALLOWED_ORIGIN
  */
 const JSON_HEADERS = { "content-type": "application/json; charset=utf-8" };
 function json(data, status=200, extra={}) {
@@ -58,7 +58,7 @@ export default {
 Считай проект завершённым только при status=done; задачу выполненной только при done=true.
 Не утверждай, что изменил данные приложения: в этой версии у тебя только режим анализа и рекомендаций. Формулируй предлагаемые изменения как план для подтверждения пользователем.
 Будь конкретным: вывод, факты из данных, приоритетные действия, сроки (только если они обоснованы). Не повторяй весь список проектов без необходимости.`;
-    const model = env.OPENAI_MODEL || "gpt-5.4";
+    const model = env.OPENAI_MODEL || "gpt-6.2-astra";
     let upstream;
     try {
       upstream = await fetch("https://api.openai.com/v1/responses", {
