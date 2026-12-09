@@ -1,4 +1,4 @@
-const CACHE = "idea-manager-v15";
+const CACHE = "idea-manager-v16";
 const ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg"];
 self.addEventListener("install", event => {
   event.waitUntil((async () => {
