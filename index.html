@@ -211,6 +211,65 @@ prevMonth.onclick=()=>{calDate.setMonth(calDate.getMonth()-1);renderCalendar()};
         status.textContent = "Ошибка сохранения на устройстве";
       }
     }, true);
+
+    var send = document.getElementById("aiSend");
+    var prompt = document.getElementById("aiPrompt");
+    var chat = document.getElementById("aiMessages");
+    var aiStatus = document.getElementById("aiStatus");
+    if (send && prompt && chat && aiStatus && send.dataset.bound !== "1") {
+      send.dataset.bound = "1";
+      send.addEventListener("click", async function (event) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        var message = prompt.value.trim();
+        if (!message) { aiStatus.textContent = "Сначала напиши запрос."; prompt.focus(); return; }
+        var config;
+        try { config = JSON.parse(localStorage.getItem("im_ai_config_v1") || "{}"); }
+        catch (_) { config = {}; }
+        if (!config.endpoint || !config.access) { aiStatus.textContent = "Сначала сохрани адрес Worker и код доступа."; return; }
+        var addMessage = function (role, value) {
+          var node = document.createElement("div");
+          node.className = "ai-msg " + role;
+          node.textContent = value;
+          chat.appendChild(node);
+          node.scrollIntoView({ behavior: "smooth", block: "end" });
+        };
+        addMessage("user", message);
+        prompt.value = "";
+        send.disabled = true;
+        aiStatus.textContent = "Отправляю запрос в IDEA AI…";
+        try {
+          var ideas = JSON.parse(localStorage.getItem("im_ideas") || "[]");
+          if (!Array.isArray(ideas)) ideas = [];
+          var workspace = ideas.map(function (item) {
+            return {
+              id: item.id, title: item.text, category: item.category,
+              priority: item.priority, status: item.status,
+              startDate: item.startDate || "",
+              endDate: item.endDate || item.deadline || "",
+              budget: Number(item.budget) || 0,
+              tasks: (item.tasks || []).map(function (task) {
+                return { text: task.text, done: !!task.done };
+              })
+            };
+          });
+          var response = await fetch(config.endpoint.replace(/\/$/, "") + "/api/assistant", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "X-IDEA-ACCESS": config.access },
+            body: JSON.stringify({ message: message, workspace: workspace })
+          });
+          var data = await response.json().catch(function () { return { error: "Сервер вернул некорректный ответ" }; });
+          if (!response.ok) throw new Error(data.error || ("Ошибка сервера " + response.status));
+          addMessage("assistant", data.reply || "Сервер не вернул текст ответа.");
+          aiStatus.textContent = "Ответ получен · " + new Date().toLocaleTimeString("ru-RU");
+        } catch (error) {
+          aiStatus.textContent = "Ошибка подключения";
+          addMessage("assistant", "Не удалось выполнить запрос: " + (error.message || error) + ". Проверь Worker, код доступа и настройки API.");
+        } finally {
+          send.disabled = false;
+        }
+      }, true);
+    }
   }
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", bindIdeaAISettings, { once: true });
