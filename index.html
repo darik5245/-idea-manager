@@ -65,5 +65,5 @@ document.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{filter=b.da
 $('backup').onclick=()=>{const a=document.createElement('a'),blob=new Blob([JSON.stringify({version:1,exportedAt:new Date().toISOString(),ideas},null,2)],{type:'application/json'});a.href=URL.createObjectURL(blob);a.download='idea-manager-backup.json';a.click();URL.revokeObjectURL(a.href)};
 render();
 </script>
-<script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}</script>
+<script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=5').catch(()=>{}))}</script>
 </body></html>
