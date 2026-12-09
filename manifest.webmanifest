@@ -1,12 +1,12 @@
 {
   "name": "IDEA MANAGER",
   "short_name": "IDEA MANAGER",
-  "description": "Локальный менеджер идей и проектов",
+  "description": "Футуристичный локальный центр управления идеями и проектами",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#0b1020",
-  "theme_color": "#111827",
+  "background_color": "#080b18",
+  "theme_color": "#080b18",
   "icons": [
     {"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any"}
   ]
