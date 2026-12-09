@@ -112,6 +112,7 @@ const fmt=n=>Number(n||0).toLocaleString('ru-RU');
 const allTasks=()=>ideas.flatMap(i=>(i.tasks||[]).map(t=>({...t,idea:i})));
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function persist(){localStorage.setItem('im_ideas',JSON.stringify(ideas));render()}
+window.refreshIdeasFromAI=function(){try{ideas=JSON.parse(localStorage.getItem('im_ideas')||'[]');if(!Array.isArray(ideas))ideas=[];render()}catch(e){console.error('IDEA AI refresh failed',e)}};
 function addTask(id){const i=ideas.find(x=>x.id===id);const s=prompt('Какое действие нужно выполнить?');if(!s||!s.trim())return;i.tasks=i.tasks||[];i.tasks.push({id:Date.now(),text:s.trim(),done:false});persist()}
 function projectCard(i){return '<article class="project"><div class="project-top"><div><h4>'+esc(i.text)+'</h4><div class="meta"><span class="tag">'+esc(i.category||'Другое')+'</span><span class="tag '+(i.priority==1?'red':i.priority==3?'':'orange')+'">Приоритет '+(i.priority==1?'высокий':i.priority==3?'низкий':'средний')+'</span><span class="tag '+(i.status==='done'?'green':'')+'">'+(i.status==='done'?'Завершено':'В работе')+'</span>'+(i.startDate?'<span class="tag">Начало: '+esc(i.startDate)+'</span>':'')+((i.endDate||i.deadline)?'<span class="tag">Завершение: '+esc(i.endDate||i.deadline)+'</span>':'')+(i.budget?'<span class="tag">'+fmt(i.budget)+' ₽</span>':'')+'</div></div></div><div class="project-actions"><button class="mini" onclick="editIdea('+i.id+')">✎ Редактировать</button><button class="mini" onclick="addTask('+i.id+')">＋ Добавить задачу</button><button class="mini" onclick="toggle('+i.id+')">'+(i.status==='done'?'Вернуть в работу':'Завершить проект')+'</button><button class="mini" onclick="removeIdea('+i.id+')">Удалить</button></div></article>'}
 function render(){
@@ -284,13 +285,15 @@ prevMonth.onclick=()=>{calDate.setMonth(calDate.getMonth()-1);renderCalendar()};
         }
       }
       try {
-        localStorage.setItem("im_ideas_backup_before_ai_"+Date.now(),JSON.stringify(current));
+        var backupKey="im_ideas_backup_before_ai_"+Date.now();
+        localStorage.setItem(backupKey,JSON.stringify(current));
+        localStorage.setItem("im_ai_last_backup_key_v1",backupKey);
         localStorage.setItem("im_ideas",JSON.stringify(next));
         window.__ideaPendingActions=[];
         boxHideProposal();
-        if(typeof window.render==="function")window.render();
-        aiStatus.textContent="Изменения применены. Резервная копия создана на устройстве.";
-        var note=document.createElement("div"); note.className="ai-msg assistant"; note.textContent="Готово. Изменения сохранены только после твоего подтверждения. Резервная копия создана на устройстве."; var chat=document.getElementById("aiMessages"); if(chat) chat.appendChild(note);
+        if(typeof window.refreshIdeasFromAI==="function")window.refreshIdeasFromAI();
+        aiStatus.textContent="Изменения применены. Резервная копия создана.";
+        var note=document.createElement("div"); note.className="ai-msg assistant"; note.textContent="Готово. Изменения сохранены после подтверждения. Можно отменить последнее применение."; var undo=document.createElement("button"); undo.className="mini"; undo.textContent="Отменить последнее изменение"; undo.onclick=function(){try{var key=localStorage.getItem("im_ai_last_backup_key_v1");var backup=key&&localStorage.getItem(key);if(!backup)throw new Error("Резервная копия не найдена");localStorage.setItem("im_ideas",backup);localStorage.removeItem(key);localStorage.removeItem("im_ai_last_backup_key_v1");window.__ideaPendingActions=[];if(typeof window.refreshIdeasFromAI==="function")window.refreshIdeasFromAI();note.textContent="Последнее изменение отменено. Данные восстановлены.";undo.remove();aiStatus.textContent="Резервная копия восстановлена."}catch(e){aiStatus.textContent="Не удалось восстановить резервную копию: "+e.message}}; note.appendChild(undo); var chat=document.getElementById("aiMessages"); if(chat) chat.appendChild(note);
       } catch(e) { aiStatus.textContent="Не удалось сохранить изменения. Исходные данные не затронуты."; }
     }
     function boxHideProposal(){var b=document.getElementById("aiProposal");if(b){b.style.display="none";b.innerHTML="";}}
@@ -343,6 +346,7 @@ prevMonth.onclick=()=>{calDate.setMonth(calDate.getMonth()-1);renderCalendar()};
           var data = await response.json().catch(function () { return { error: "Сервер вернул некорректный ответ" }; });
           if (!response.ok) throw new Error(data.error || ("Ошибка сервера " + response.status));
           addMessage("assistant", data.reply || "Сервер не вернул текст ответа.");
+          showProposal(data.actions, data.reply);
           aiStatus.textContent = "Ответ получен · " + new Date().toLocaleTimeString("ru-RU");
         } catch (error) {
           aiStatus.textContent = "Ошибка подключения";
