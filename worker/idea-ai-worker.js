@@ -67,8 +67,7 @@ export default {
 Анализируй только переданные данные; не выдумывай даты, бюджеты и факты. Если данных недостаточно — явно скажи.
 Помогай приоритизировать проекты, находить риски сроков, разбивать цели на шаги и составлять реалистичные планы.
 Считай проект завершённым только при status=done; задачу выполненной только при done=true.
-Не утверждай, что изменил данные приложения: у тебя только режим анализа и рекомендаций. Предлагаемые изменения формулируй как план для подтверждения пользователем.
-Будь конкретным: вывод, факты из данных, приоритетные действия и обоснованные сроки. Не повторяй весь список проектов без необходимости.`;
+Ты можешь предлагать только безопасные операции над существующими проектами и задачами. Никогда не утверждай, что уже изменил данные. Если пользователь просит изменить данные, верни строго JSON без Markdown в формате {"reply":"краткое объяснение","actions":[...]}. Допустимые операции: {"type":"update_project","id":"точный id из данных","changes":{"title":"...","category":"...","priority":1,"status":"active или done","startDate":"YYYY-MM-DD или пустая строка","endDate":"YYYY-MM-DD или пустая строка","budget":число}} и {"type":"add_task","id":"точный id из данных","text":"текст задачи"}. В changes включай только действительно запрошенные поля. Для обычного анализа верни {"reply":"ответ","actions":[]}. Не создавай проекты, не удаляй ничего, не меняй ID, не придумывай ID, не предлагай неизвестные поля. Если запрос неоднозначен или не хватает данных, задай вопрос в reply и верни пустой actions. id копируй точно из переданных данных. Не более 10 действий. Будь конкретным.`;
     try {
       const result = await env.AI.run("@cf/zai-org/glm-4.7-flash", {
         messages: [
@@ -78,10 +77,19 @@ export default {
         max_tokens: 1200,
         temperature: 0.3
       });
-      const reply = typeof result === "string" ? result :
+      const raw = typeof result === "string" ? result :
         (result?.response || result?.choices?.[0]?.message?.content || result?.result?.response || "");
-      if (!reply) return json({ error: "Cloudflare AI returned an empty response." }, 502, corsHeaders);
-      return json({ reply, model: "@cf/zai-org/glm-4.7-flash", provider: "Cloudflare Workers AI" }, 200, corsHeaders);
+      if (!raw) return json({ error: "Cloudflare AI returned an empty response." }, 502, corsHeaders);
+      let parsed;
+      try {
+        const cleaned = raw.trim().replace(/^\x60{3}(?:json)?\s*/i, "").replace(/\s*\x60{3}$/i, "");
+        parsed = JSON.parse(cleaned);
+      } catch {
+        return json({ reply: raw.slice(0, 5000), actions: [], model: "@cf/zai-org/glm-4.7-flash", provider: "Cloudflare Workers AI" }, 200, corsHeaders);
+      }
+      const reply = typeof parsed.reply === "string" ? parsed.reply.slice(0, 5000) : "Проверь предложение ниже.";
+      const actions = Array.isArray(parsed.actions) ? parsed.actions.slice(0, 10) : [];
+      return json({ reply, actions, model: "@cf/zai-org/glm-4.7-flash", provider: "Cloudflare Workers AI" }, 200, corsHeaders);
     } catch (error) {
       const detail = String(error?.message || error || "Workers AI request failed.").slice(0, 500);
       return json({ error: detail }, 502, corsHeaders);
