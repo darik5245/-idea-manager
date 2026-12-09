@@ -19,11 +19,20 @@ function cors(origin, env) {
 }
 export default {
   async fetch(request, env) {
+    const url = new URL(request.url);
+    if (request.method === "GET" && url.pathname === "/health") {
+      return json({
+        ok: true,
+        provider: "Cloudflare Workers AI",
+        model: "@cf/zai-org/glm-4.7-flash",
+        aiBinding: !!env.AI,
+        accessTokenConfigured: !!env.IDEA_ACCESS_TOKEN
+      });
+    }
     const origin = request.headers.get("Origin") || "";
     const corsHeaders = cors(origin, env);
     if (!corsHeaders) return json({ error: "Origin is not allowed." }, 403);
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: corsHeaders });
-    const url = new URL(request.url);
     if (url.pathname !== "/api/assistant" || request.method !== "POST")
       return json({ error: "Not found." }, 404, corsHeaders);
     if (!env.IDEA_ACCESS_TOKEN)
