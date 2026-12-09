@@ -96,10 +96,10 @@ footer{text-align:center;color:#a2afa8;font-size:10px;padding:20px 0}
 <div class="ai-config"><input id="aiEndpoint" type="url" placeholder="Адрес Cloudflare Worker"><input id="aiAccess" type="password" placeholder="Код доступа к IDEA AI"></div>
 <div class="form-actions"><button class="btn" id="aiSaveConfig">Сохранить настройки</button><span class="hint">Код доступа хранится только на этом устройстве. ИИ работает через Cloudflare Worker и Cloudflare Workers AI.</span></div></div>
 <div class="panel"><div class="panel-head"><h3>Рабочий диалог</h3><div class="ai-actions"><button class="mini" id="aiAudit">✧ Провести аудит</button><button class="mini" id="aiClear">Очистить диалог</button></div></div>
-<div class="ai-chat" id="aiMessages"><div class="ai-msg assistant">Привет! Я IDEA AI. Я анализирую проекты, нахожу риски и помогаю планировать действия. Скоро добавим внесение изменений с обязательным подтверждением.</div></div>
+<div class="ai-chat" id="aiMessages"><div class="ai-msg assistant">Привет! Я IDEA AI. Теперь я могу подготовить изменения проектов и задач. Ничего не изменится, пока ты не проверишь предложение и не нажмёшь «Подтвердить».</div></div><div id="aiProposal" class="panel" style="display:none;margin-top:12px"></div>
 <textarea class="ai-input" id="aiPrompt" placeholder="Например: проанализируй все проекты, найди просрочки и составь план на неделю..."></textarea>
 <div class="form-actions"><button class="btn" id="aiSend">Отправить запрос</button><span class="ai-status" id="aiStatus">Данные проектов отправляются в Cloudflare только при отправке запроса или аудита.</span></div></div>
-<div class="panel"><h3>Что умеет первая версия</h3><p class="hint" style="line-height:1.8">• Анализировать проекты, задачи, приоритеты, даты и бюджеты.<br>• Находить просрочки, конфликты сроков и незавершённые задачи.<br>• Формировать ежедневный и недельный план.<br>• Предлагать декомпозицию идей и конкретные следующие шаги.<br>• Подготавливать рекомендации по изменению рабочего пространства.</p><p class="hint">Важно: в этой версии ИИ не записывает изменения в LocalStorage. Следующий этап — подтверждаемые действия через отдельный слой операций.</p></div>
+<div class="panel"><h3>Что умеет первая версия</h3><p class="hint" style="line-height:1.8">• Анализировать проекты, задачи, приоритеты, даты и бюджеты.<br>• Находить просрочки, конфликты сроков и незавершённые задачи.<br>• Формировать ежедневный и недельный план.<br>• Предлагать декомпозицию идей и конкретные следующие шаги.<br>• Предлагать изменения проектов и задач с предварительным просмотром.<br>• Записывать изменения только после твоего подтверждения; перед применением автоматически создаётся резервная копия.</p><p class="hint">ИИ не может удалять проекты или выполнять произвольный код. Каждое изменение проверяется приложением.</p></div>
 </section>
 <section class="section" id="analytics"><div class="page-title"><div><h1>Аналитика</h1><p>Сводные показатели и распределение ресурсов.</p></div></div><div class="metrics"><div class="metric"><div class="label">Активные проекты</div><strong id="aActive">0</strong></div><div class="metric"><div class="label">Завершённые</div><strong id="aDone">0</strong></div><div class="metric"><div class="label">Выполнение задач</div><strong id="aRate">0%</strong></div><div class="metric"><div class="label">Плановый бюджет</div><strong id="aBudget">0 ₽</strong></div></div><div class="columns"><section class="panel"><div class="panel-head"><h3>Проекты по категориям</h3></div><div id="analyticsCats"></div></section><section class="panel"><div class="panel-head"><h3>Состояние системы</h3></div><div id="analyticsSummary" class="hint" style="line-height:2"></div></section></div></section>
 <section class="section" id="archive"><div class="page-title"><div><h1>Архив</h1><p>Завершённые идеи и проекты.</p></div></div><div class="panel"><div id="archiveList" class="project-list"></div></div></section>
@@ -230,6 +230,70 @@ prevMonth.onclick=()=>{calDate.setMonth(calDate.getMonth()-1);renderCalendar()};
       }
     }, true);
 
+    function safeText(value) { return String(value == null ? "" : value).replace(/[&<>"']/g, function(c){ return ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]); }); }
+    function showProposal(actions, reply) {
+      var box = document.getElementById("aiProposal");
+      if (!box) return;
+      if (!Array.isArray(actions) || !actions.length) { box.style.display="none"; box.innerHTML=""; return; }
+      var allowed = actions.filter(function(a) {
+        if (!a || typeof a !== "object") return false;
+        if (a.type === "update_project") return ideasForProposal().some(function(p){return String(p.id)===String(a.id)}) && a.changes && typeof a.changes==="object" && Object.keys(a.changes).length>0 && Object.keys(a.changes).every(function(k){return ["title","category","priority","status","startDate","endDate","budget"].includes(k)});
+        if (a.type === "add_task") return ideasForProposal().some(function(p){return String(p.id)===String(a.id)}) && typeof a.text==="string" && a.text.trim().length>0 && a.text.length<=500;
+        return false;
+      }).slice(0,10);
+      if (!allowed.length) { box.style.display="none"; box.innerHTML=""; return; }
+      window.__ideaPendingActions = allowed;
+      var lines = allowed.map(function(a){
+        var project = ideasForProposal().find(function(p){return String(p.id)===String(a.id)});
+        if(a.type==="add_task") return "<li>Добавить задачу в «"+safeText(project.text)+"»: "+safeText(a.text)+"</li>";
+        var labels={title:"Название",category:"Категория",priority:"Приоритет",status:"Статус",startDate:"Дата начала",endDate:"Дата завершения",budget:"Бюджет"};
+        var changes=Object.keys(a.changes).map(function(k){return safeText(labels[k]||k)+": "+safeText(a.changes[k])}).join("; ");
+        return "<li>Изменить «"+safeText(project.text)+"»: "+changes+"</li>";
+      }).join("");
+      box.style.display="block";
+      box.innerHTML="<h3>Предложение IDEA AI</h3><p class='hint'>Проверь изменения. Пока ты не подтвердишь, данные не меняются.</p><ol>"+lines+"</ol><div class='form-actions'><button class='btn' id='aiApproveProposal'>Подтвердить изменения</button><button class='mini' id='aiRejectProposal'>Отклонить</button></div>";
+      document.getElementById("aiApproveProposal").onclick=applyProposal;
+      document.getElementById("aiRejectProposal").onclick=function(){window.__ideaPendingActions=[];box.style.display="none";box.innerHTML="";aiStatus.textContent="Предложение отклонено. Данные не изменены.";};
+    }
+    function ideasForProposal(){try{var x=JSON.parse(localStorage.getItem("im_ideas")||"[]");return Array.isArray(x)?x:[]}catch(e){return []}}
+    function applyProposal(){
+      var actions=window.__ideaPendingActions||[], current=ideasForProposal();
+      if(!actions.length)return;
+      var next=JSON.parse(JSON.stringify(current));
+      for(var a of actions){
+        var p=next.find(function(x){return String(x.id)===String(a.id)});
+        if(!p) { aiStatus.textContent="Проект не найден. Ничего не изменено."; return; }
+        if(a.type==="update_project"){
+          var c=a.changes||{};
+          for(var k of Object.keys(c)){
+            if(!["title","category","priority","status","startDate","endDate","budget"].includes(k)) { aiStatus.textContent="Недопустимое поле. Ничего не изменено."; return; }
+            if(k==="title" && (typeof c[k]!=="string"||!c[k].trim()||c[k].length>500))return;
+            if(k==="category" && (typeof c[k]!=="string"||c[k].length>80))return;
+            if(k==="priority" && ![1,2,3,"1","2","3"].includes(c[k]))return;
+            if(k==="status" && !["active","done"].includes(c[k]))return;
+            if((k==="startDate"||k==="endDate") && c[k]!=="" && !/^\d{4}-\d{2}-\d{2}$/.test(c[k]))return;
+            if(k==="budget" && (!Number.isFinite(Number(c[k]))||Number(c[k])<0))return;
+            p[k]=k==="budget"?Number(c[k]):c[k];
+            if(k==="title")p.text=c[k];
+            if(k==="endDate")p.deadline=c[k];
+          }
+        } else if(a.type==="add_task"){
+          if(typeof a.text!=="string"||!a.text.trim()||a.text.length>500)return;
+          p.tasks=Array.isArray(p.tasks)?p.tasks:[];
+          p.tasks.push({id:Date.now()+Math.floor(Math.random()*100000),text:a.text.trim(),done:false});
+        }
+      }
+      try {
+        localStorage.setItem("im_ideas_backup_before_ai_"+Date.now(),JSON.stringify(current));
+        localStorage.setItem("im_ideas",JSON.stringify(next));
+        window.__ideaPendingActions=[];
+        boxHideProposal();
+        if(typeof window.render==="function")window.render();
+        aiStatus.textContent="Изменения применены. Резервная копия создана на устройстве.";
+        addMessage("assistant","Готово. Изменения сохранены только после твоего подтверждения. При необходимости можно восстановить резервную копию через экспорт.");
+      } catch(e) { aiStatus.textContent="Не удалось сохранить изменения. Исходные данные не затронуты."; }
+    }
+    function boxHideProposal(){var b=document.getElementById("aiProposal");if(b){b.style.display="none";b.innerHTML="";}}
     var send = document.getElementById("aiSend");
     var prompt = document.getElementById("aiPrompt");
     var chat = document.getElementById("aiMessages");
@@ -299,6 +363,6 @@ prevMonth.onclick=()=>{calDate.setMonth(calDate.getMonth()-1);renderCalendar()};
 <script>
 if ('serviceWorker' in navigator) {
  navigator.serviceWorker.addEventListener('controllerchange',()=>location.reload(),{once:true});
- addEventListener('load',async()=>{try{const r=await navigator.serviceWorker.register('./sw.js?v=15',{updateViaCache:'none'});await r.update()}catch(e){console.warn(e)}});
+ addEventListener('load',async()=>{try{const r=await navigator.serviceWorker.register('./sw.js?v=16',{updateViaCache:'none'});await r.update()}catch(e){console.warn(e)}});
 }
 </script></body></html>
