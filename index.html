@@ -127,6 +127,6 @@ prevMonth.onclick=()=>{calDate.setMonth(calDate.getMonth()-1);renderCalendar()};
 <script>
 if ('serviceWorker' in navigator) {
  navigator.serviceWorker.addEventListener('controllerchange',()=>location.reload(),{once:true});
- addEventListener('load',async()=>{try{const r=await navigator.serviceWorker.register('./sw.js?v=9',{updateViaCache:'none'});await r.update()}catch(e){console.warn(e)}});
+ addEventListener('load',async()=>{try{const r=await navigator.serviceWorker.register('./sw.js?v=10',{updateViaCache:'none'});await r.update()}catch(e){console.warn(e)}});
 }
 </script></body></html>
