@@ -1,7 +1,7 @@
 /**
- * IDEA MANAGER AI — Cloudflare Worker
- * Secrets required: OPENAI_API_KEY, IDEA_ACCESS_TOKEN
- * Optional vars: OPENAI_MODEL (defaults to gpt-6.2-astra), ALLOWED_ORIGIN
+ * IDEA MANAGER AI — Cloudflare Workers AI (free daily allocation)
+ * Required secret: IDEA_ACCESS_TOKEN
+ * Required binding: AI
  */
 const JSON_HEADERS = { "content-type": "application/json; charset=utf-8" };
 function json(data, status=200, extra={}) {
@@ -26,8 +26,10 @@ export default {
     const url = new URL(request.url);
     if (url.pathname !== "/api/assistant" || request.method !== "POST")
       return json({ error: "Not found." }, 404, corsHeaders);
-    if (!env.OPENAI_API_KEY || !env.IDEA_ACCESS_TOKEN)
-      return json({ error: "Worker secrets are not configured." }, 503, corsHeaders);
+    if (!env.IDEA_ACCESS_TOKEN)
+      return json({ error: "Worker access token is not configured." }, 503, corsHeaders);
+    if (!env.AI || typeof env.AI.run !== "function")
+      return json({ error: "Cloudflare Workers AI binding is missing. Check the AI binding in Worker settings." }, 503, corsHeaders);
     const supplied = request.headers.get("X-IDEA-ACCESS") || "";
     if (supplied.length < 20 || supplied !== env.IDEA_ACCESS_TOKEN)
       return json({ error: "Invalid access code." }, 401, corsHeaders);
@@ -52,35 +54,28 @@ export default {
         text: String(t.text ?? "").slice(0, 500), done: !!t.done
       })) : []
     }));
-    const system = `Ты — IDEA AI, интеллектуальный менеджер личных проектов. Отвечай на русском языке.
+    const system = `Ты — IDEA AI, интеллектуальный менеджер личных проектов. Всегда отвечай на русском языке.
 Анализируй только переданные данные; не выдумывай даты, бюджеты и факты. Если данных недостаточно — явно скажи.
 Помогай приоритизировать проекты, находить риски сроков, разбивать цели на шаги и составлять реалистичные планы.
 Считай проект завершённым только при status=done; задачу выполненной только при done=true.
-Не утверждай, что изменил данные приложения: в этой версии у тебя только режим анализа и рекомендаций. Формулируй предлагаемые изменения как план для подтверждения пользователем.
-Будь конкретным: вывод, факты из данных, приоритетные действия, сроки (только если они обоснованы). Не повторяй весь список проектов без необходимости.`;
-    const model = env.OPENAI_MODEL || "gpt-6.2-astra";
-    let upstream;
+Не утверждай, что изменил данные приложения: у тебя только режим анализа и рекомендаций. Предлагаемые изменения формулируй как план для подтверждения пользователем.
+Будь конкретным: вывод, факты из данных, приоритетные действия и обоснованные сроки. Не повторяй весь список проектов без необходимости.`;
     try {
-      upstream = await fetch("https://api.openai.com/v1/responses", {
-        method: "POST",
-        headers: { "Authorization": "Bearer " + env.OPENAI_API_KEY, "Content-Type": "application/json" },
-        body: JSON.stringify({
-          model,
-          store: false,
-          max_output_tokens: 1400,
-          instructions: system,
-          input: "Рабочее пространство (JSON):\n" + JSON.stringify(compact) + "\n\nЗапрос пользователя:\n" + message
-        })
+      const result = await env.AI.run("@cf/zai-org/glm-4.7-flash", {
+        messages: [
+          { role: "system", content: system },
+          { role: "user", content: "Рабочее пространство (JSON):\n" + JSON.stringify(compact) + "\n\nЗапрос пользователя:\n" + message }
+        ],
+        max_tokens: 1200,
+        temperature: 0.3
       });
-    } catch { return json({ error: "Could not reach OpenAI." }, 502, corsHeaders); }
-    const result = await upstream.json().catch(() => ({}));
-    if (!upstream.ok) {
-      const detail = result.error && result.error.message ? result.error.message : "OpenAI request failed.";
-      return json({ error: detail.slice(0, 500) }, upstream.status === 429 ? 429 : 502, corsHeaders);
+      const reply = typeof result === "string" ? result :
+        (result?.response || result?.choices?.[0]?.message?.content || result?.result?.response || "");
+      if (!reply) return json({ error: "Cloudflare AI returned an empty response." }, 502, corsHeaders);
+      return json({ reply, model: "@cf/zai-org/glm-4.7-flash", provider: "Cloudflare Workers AI" }, 200, corsHeaders);
+    } catch (error) {
+      const detail = String(error?.message || error || "Workers AI request failed.").slice(0, 500);
+      return json({ error: detail }, 502, corsHeaders);
     }
-    const reply = (result.output || []).flatMap(item => item.content || [])
-      .filter(item => item.type === "output_text").map(item => item.text).join("\n").trim();
-    if (!reply) return json({ error: "OpenAI returned an empty response." }, 502, corsHeaders);
-    return json({ reply, model }, 200, corsHeaders);
   }
 };
