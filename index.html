@@ -3,39 +3,46 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#111827">
+<meta name="theme-color" content="#080b18">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
-<title>IDEA MANAGER</title>
+<title>IDEA MANAGER // COMMAND CENTER</title>
 <style>
-:root{color-scheme:dark;--bg:#0b1020;--panel:#151d31;--line:#2b3855;--text:#eef2ff;--muted:#9aa8c4;--accent:#6579e8}
-*{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#10182b,#090e1b);color:var(--text);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
-main{max-width:760px;margin:auto;padding:24px 16px 48px}header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}.brand{font-size:12px;letter-spacing:2px;color:#9aa8ff}.brand b{display:block;color:white;font-size:22px;letter-spacing:-.5px;margin-top:4px}
-h1{font-size:27px;margin:12px 0 6px}.muted,.small{color:var(--muted)}.muted{line-height:1.45;margin:0 0 18px}.small{font-size:12px}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:18px 0}.stat,.card,.idea{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px}.stat strong{display:block;font-size:23px}.stat span{font-size:11px;color:var(--muted)}
-.card{margin:13px 0}.card h2{font-size:16px;margin:0 0 12px}
-input,textarea,select{width:100%;background:#0d1528;border:1px solid var(--line);border-radius:12px;padding:12px;color:var(--text);font:inherit;margin:4px 0}
-textarea{min-height:95px;resize:vertical}.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
-button{border:0;border-radius:11px;padding:11px 14px;background:var(--accent);color:white;font-weight:600}button.secondary{background:#25314d;border:1px solid var(--line)}
-.idea{margin:9px 0}.idea h3{margin:0 0 7px;font-size:15px}.idea p{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--muted);font-size:13px}.pill{display:inline-block;background:#29365a;color:#dce4ff;border-radius:20px;padding:4px 8px;font-size:10px;margin:2px}
-.task{display:flex;gap:9px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.task input{width:auto}.done{text-decoration:line-through;color:var(--muted)}.empty{text-align:center;padding:22px;color:var(--muted)}
-footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
+:root{color-scheme:dark;--bg:#080b18;--panel:rgba(17,24,48,.82);--line:rgba(126,151,255,.2);--text:#f2f5ff;--muted:#9ba8c9;--cyan:#54e7ff;--blue:#7186ff;--violet:#b17cff;--green:#62f5c2;--danger:#ff739b}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--text);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:radial-gradient(ellipse at 12% -10%,rgba(83,103,255,.27),transparent 42%),radial-gradient(ellipse at 100% 20%,rgba(0,218,255,.12),transparent 35%),linear-gradient(180deg,#0b1023,#070a14 75%);background-attachment:fixed}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.13;background-image:linear-gradient(rgba(128,160,255,.12) 1px,transparent 1px),linear-gradient(90deg,rgba(128,160,255,.12) 1px,transparent 1px);background-size:34px 34px;mask-image:linear-gradient(to bottom,black,transparent 80%)}
+main{position:relative;max-width:760px;margin:auto;padding:calc(22px + env(safe-area-inset-top)) 16px calc(42px + env(safe-area-inset-bottom))}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:26px}.brand{font-size:10px;letter-spacing:2.6px;color:var(--cyan);text-shadow:0 0 15px rgba(84,231,255,.55)}.brand b{display:block;color:white;font-size:23px;letter-spacing:1px;margin-top:5px;text-shadow:0 0 20px rgba(113,134,255,.45)}
+.pill{display:inline-flex;align-items:center;gap:5px;background:rgba(84,231,255,.08);border:1px solid rgba(84,231,255,.24);color:#a7f4ff;border-radius:30px;padding:5px 9px;font-size:10px;letter-spacing:.5px;margin:2px}
+.hero{padding:21px 18px 19px;border:1px solid rgba(126,151,255,.27);border-radius:23px;background:linear-gradient(130deg,rgba(28,39,79,.92),rgba(12,18,39,.84));box-shadow:0 16px 45px rgba(0,0,0,.24),inset 0 1px rgba(255,255,255,.06);position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;width:170px;height:170px;border-radius:50%;right:-65px;top:-85px;background:rgba(84,231,255,.14);filter:blur(30px)}
+.eyebrow{font-size:10px;letter-spacing:2px;color:var(--cyan);text-transform:uppercase}h1{font-size:27px;line-height:1.13;letter-spacing:-.7px;margin:9px 0}.muted,.small{color:var(--muted)}.muted{line-height:1.5;margin:0}.small{font-size:12px;line-height:1.5}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:13px 0 18px}.stat,.card,.idea{background:var(--panel);border:1px solid var(--line);border-radius:19px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:inset 0 1px rgba(255,255,255,.035),0 8px 26px rgba(0,0,0,.16)}
+.stat{padding:14px 12px;position:relative;overflow:hidden}.stat:after{content:"";position:absolute;left:0;bottom:0;width:100%;height:2px;background:linear-gradient(90deg,var(--cyan),var(--blue),transparent)}.stat strong{display:block;font-size:27px;letter-spacing:-1px}.stat span{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.7px}
+.card{margin:13px 0;padding:17px}.card h2{font-size:15px;letter-spacing:.4px;margin:0 0 13px;display:flex;align-items:center;gap:8px}.card h2:before{content:"";width:3px;height:15px;border-radius:4px;background:linear-gradient(var(--cyan),var(--violet));box-shadow:0 0 12px var(--cyan)}
+input,textarea,select{width:100%;min-width:0;background:rgba(7,12,29,.88);border:1px solid rgba(126,151,255,.24);border-radius:13px;padding:13px;color:var(--text);font:inherit;margin:4px 0;outline:none}input:focus,textarea:focus,select:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(84,231,255,.1),0 0 18px rgba(84,231,255,.08)}textarea{min-height:105px;resize:vertical}.grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:11px}
+button{border:1px solid rgba(125,224,255,.45);border-radius:12px;padding:12px 15px;background:linear-gradient(110deg,#5275ff,#8a67f4);color:white;font-weight:650;box-shadow:0 5px 18px rgba(82,117,255,.22);cursor:pointer}button:active{transform:translateY(1px)}button.secondary{background:rgba(31,43,78,.82);border:1px solid rgba(126,151,255,.22);box-shadow:none;color:#dce5ff}
+#backup{margin-top:8px}.idea{margin:10px 0;padding:15px;background:linear-gradient(145deg,rgba(22,31,61,.96),rgba(12,18,37,.9))}.idea h3{margin:0 0 8px;font-size:15px;line-height:1.4}.idea p{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--muted);font-size:13px}
+.idea .pill{background:rgba(113,134,255,.12);border-color:rgba(126,151,255,.2);color:#d5ddff}.idea .actions button{font-size:12px;padding:9px 11px}
+.task{display:flex;gap:10px;align-items:center;padding:10px 2px;border-bottom:1px solid rgba(126,151,255,.12)}.task input{width:18px;height:18px;accent-color:var(--cyan);margin:0}.done{text-decoration:line-through;color:var(--muted)}.empty{text-align:center;padding:24px 12px;color:var(--muted);font-size:13px}
+footer{text-align:center;color:#7180a7;font-size:10px;letter-spacing:1.5px;padding:22px 10px 8px}
+@media(max-width:390px){main{padding-left:12px;padding-right:12px}.stat{padding:12px 9px}.stat strong{font-size:24px}.stat span{font-size:9px}.card{padding:14px}.hero{padding:18px 15px}}
 </style>
 </head>
 <body><main>
-<header><div class="brand">PERSONAL PRODUCTIVITY<b>IDEA MANAGER</b></div><span class="pill">● ЛОКАЛЬНО</span></header>
-<h1>Твои идеи → реальные дела</h1>
-<p class="muted">Записывай мысли, превращай их в проекты и отмечай прогресс. Данные хранятся локально в браузере этого устройства.</p>
-<div class="stats"><div class="stat"><strong id="total">0</strong><span>идей всего</span></div><div class="stat"><strong id="active">0</strong><span>в работе</span></div><div class="stat"><strong id="finished">0</strong><span>выполнено</span></div></div>
-<section class="card"><h2>＋ Быстро записать идею</h2>
-<textarea id="ideaText" placeholder="Напиши всё, что пришло в голову…"></textarea>
+<header><div class="brand">PERSONAL PRODUCTIVITY<b>IDEA MANAGER</b></div><span class="pill">● SYSTEM ONLINE</span></header>
+<section class="hero"><div class="eyebrow">Ваш личный командный центр</div><h1>Идеи превращаются<br>в результат<span style="color:var(--cyan)">.</span></h1><p class="muted">Фиксируй мысли, собирай проекты и двигайся к цели. Данные хранятся локально на этом устройстве.</p></section>
+<div class="stats"><div class="stat"><strong id="total">0</strong><span>идей всего</span></div><div class="stat"><strong id="active">0</strong><span>в работе</span></div><div class="stat"><strong id="finished">0</strong><span>завершено</span></div></div>
+<section class="card"><h2>Быстрая фиксация</h2>
+<textarea id="ideaText" placeholder="Новая идея или задача…"></textarea>
 <div class="grid"><select id="category"><option>Личное</option><option>Работа</option><option>Бизнес</option><option>Финансы</option><option>Технологии</option><option>Дом и семья</option><option>Другое</option></select><select id="priority"><option value="2">P2 · обычный</option><option value="1">P1 · высокий</option><option value="3">P3 · низкий</option></select><input id="deadline" type="date" aria-label="Дедлайн"><input id="budget" type="number" min="0" placeholder="Бюджет, ₽"></div>
-<button id="save">Сохранить идею</button><button class="secondary" id="backup">Экспортировать резервную копию</button>
+<button id="save">＋ Добавить в систему</button><br><button class="secondary" id="backup">Экспорт резервной копии</button>
 </section>
-<section class="card"><h2>Мои идеи и проекты</h2><div class="actions"><button class="secondary" data-filter="all">Все</button><button class="secondary" data-filter="active">В работе</button><button class="secondary" data-filter="done">Выполнено</button></div><div id="list"></div></section>
-<section class="card"><h2>План действий</h2><div id="tasks"></div></section>
-<section class="card"><h2>📈 Отчёт по проектам</h2><div id="report" class="small"></div></section>
-<footer>IDEA MANAGER · версия 0.3 · local-first</footer>
+<section class="card"><h2>Проекты и идеи</h2><div class="actions"><button class="secondary" data-filter="all">Все</button><button class="secondary" data-filter="active">В работе</button><button class="secondary" data-filter="done">Завершено</button></div><div id="list"></div></section>
+<section class="card"><h2>Контроль задач</h2><div id="tasks"></div></section>
+<section class="card"><h2>Аналитика системы</h2><div id="report" class="small"></div></section>
+<footer>IDEA MANAGER · COMMAND CENTER · V0.4</footer>
 </main>
 <script>
 const $=id=>document.getElementById(id);
@@ -46,9 +53,9 @@ function addTask(id){const i=ideas.find(x=>x.id===id);const s=prompt('Какое
 function render(){
  $('total').textContent=ideas.length;$('active').textContent=ideas.filter(i=>i.status==='active').length;$('finished').textContent=ideas.filter(i=>i.status==='done').length;
  const shown=ideas.filter(i=>filter==='all'||i.status===filter);
- $('list').innerHTML=shown.length?shown.map(i=>'<article class="idea"><h3>'+esc(i.text)+'</h3><span class="pill">'+esc(i.category)+'</span><span class="pill">P'+i.priority+'</span><span class="pill">'+(i.status==='done'?'Выполнено':'В работе')+'</span>'+(i.deadline?'<span class="pill">До '+esc(i.deadline)+'</span>':'')+(i.budget?'<span class="pill">'+Number(i.budget).toLocaleString('ru-RU')+' ₽</span>':'')+'<div class="actions"><button class="secondary" onclick="addTask('+i.id+')">＋ Задача</button><button class="secondary" onclick="toggle('+i.id+')">'+(i.status==='done'?'Вернуть в работу':'Завершить')+'</button><button class="secondary" onclick="removeIdea('+i.id+')">Удалить</button></div></article>').join(''):'<div class="empty">Пока нет идей. Запиши первую выше ✨</div>';
- const all=ideas.flatMap(i=>i.tasks.map(t=>({...t,idea:i})));$('tasks').innerHTML=all.length?all.map(t=>'<div class="task"><input type="checkbox" '+(t.done?'checked':'')+' onchange="checkTask('+t.idea.id+','+t.id+')"><span class="'+(t.done?'done':'')+'">'+esc(t.text)+'</span></div>').join(''):'<div class="empty">Задач пока нет.</div>';
- const done=all.filter(t=>t.done).length,budget=ideas.reduce((n,i)=>n+(Number(i.budget)||0),0);$('report').textContent='Активных проектов: '+ideas.filter(i=>i.status==='active').length+' · Завершённых: '+ideas.filter(i=>i.status==='done').length+' · Выполнено задач: '+done+'/'+all.length+' · Плановый бюджет: '+budget.toLocaleString('ru-RU')+' ₽';
+ $('list').innerHTML=shown.length?shown.map(i=>'<article class="idea"><h3>'+esc(i.text)+'</h3><span class="pill">'+esc(i.category)+'</span><span class="pill">P'+i.priority+'</span><span class="pill">'+(i.status==='done'?'Завершено':'В работе')+'</span>'+(i.deadline?'<span class="pill">До '+esc(i.deadline)+'</span>':'')+(i.budget?'<span class="pill">'+Number(i.budget).toLocaleString('ru-RU')+' ₽</span>':'')+'<div class="actions"><button class="secondary" onclick="addTask('+i.id+')">＋ Задача</button><button class="secondary" onclick="toggle('+i.id+')">'+(i.status==='done'?'Вернуть в работу':'Завершить')+'</button><button class="secondary" onclick="removeIdea('+i.id+')">Удалить</button></div></article>').join(''):'<div class="empty">Система ожидает первую идею ✦</div>';
+ const all=ideas.flatMap(i=>(i.tasks||[]).map(t=>({...t,idea:i})));$('tasks').innerHTML=all.length?all.map(t=>'<div class="task"><input type="checkbox" '+(t.done?'checked':'')+' onchange="checkTask('+t.idea.id+','+t.id+')"><span class="'+(t.done?'done':'')+'">'+esc(t.text)+'</span></div>').join(''):'<div class="empty">Активных задач пока нет.</div>';
+ const done=all.filter(t=>t.done).length,budget=ideas.reduce((n,i)=>n+(Number(i.budget)||0),0);$('report').textContent='Активных проектов: '+ideas.filter(i=>i.status==='active').length+' · Завершено: '+ideas.filter(i=>i.status==='done').length+' · Выполнено задач: '+done+'/'+all.length+' · Плановый бюджет: '+budget.toLocaleString('ru-RU')+' ₽';
 }
 window.toggle=id=>{const i=ideas.find(x=>x.id===id);i.status=i.status==='done'?'active':'done';save()};
 window.removeIdea=id=>{if(confirm('Удалить идею и её задачи?')){ideas=ideas.filter(i=>i.id!==id);save()}};
