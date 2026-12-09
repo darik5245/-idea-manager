@@ -176,8 +176,52 @@ prevMonth.onclick=()=>{calDate.setMonth(calDate.getMonth()-1);renderCalendar()};
 
 </script>
 <script>
+/* IDEA AI settings fallback: isolated from the main application script. */
+(function () {
+  function bindIdeaAISettings() {
+    var endpoint = document.getElementById("aiEndpoint");
+    var access = document.getElementById("aiAccess");
+    var save = document.getElementById("aiSaveConfig");
+    var status = document.getElementById("aiConnection");
+    if (!endpoint || !access || !save || !status || save.dataset.bound === "1") return;
+    save.dataset.bound = "1";
+    try {
+      var saved = JSON.parse(localStorage.getItem("im_ai_config_v1") || "{}");
+      endpoint.value = saved.endpoint || "";
+      access.value = saved.access || "";
+      status.textContent = saved.endpoint && saved.access ? "Настройки сохранены" : "Не настроено";
+    } catch (e) {
+      status.textContent = "Не удалось прочитать настройки";
+    }
+    save.addEventListener("click", function (event) {
+      event.preventDefault();
+      event.stopPropagation();
+      var url = endpoint.value.trim().replace(/\/$/, "");
+      var token = access.value.trim();
+      if (!url || !token) {
+        status.textContent = "Заполни адрес Worker и код доступа";
+        return;
+      }
+      try {
+        localStorage.setItem("im_ai_config_v1", JSON.stringify({ endpoint: url, access: token }));
+        var check = JSON.parse(localStorage.getItem("im_ai_config_v1") || "{}");
+        if (check.endpoint !== url || check.access !== token) throw new Error("storage verification failed");
+        status.textContent = "Настройки сохранены";
+      } catch (e) {
+        status.textContent = "Ошибка сохранения на устройстве";
+      }
+    }, true);
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", bindIdeaAISettings, { once: true });
+  } else {
+    bindIdeaAISettings();
+  }
+})();
+</script>
+<script>
 if ('serviceWorker' in navigator) {
  navigator.serviceWorker.addEventListener('controllerchange',()=>location.reload(),{once:true});
- addEventListener('load',async()=>{try{const r=await navigator.serviceWorker.register('./sw.js?v=12',{updateViaCache:'none'});await r.update()}catch(e){console.warn(e)}});
+ addEventListener('load',async()=>{try{const r=await navigator.serviceWorker.register('./sw.js?v=13',{updateViaCache:'none'});await r.update()}catch(e){console.warn(e)}});
 }
 </script></body></html>
