@@ -290,7 +290,7 @@ prevMonth.onclick=()=>{calDate.setMonth(calDate.getMonth()-1);renderCalendar()};
         boxHideProposal();
         if(typeof window.render==="function")window.render();
         aiStatus.textContent="Изменения применены. Резервная копия создана на устройстве.";
-        addMessage("assistant","Готово. Изменения сохранены только после твоего подтверждения. При необходимости можно восстановить резервную копию через экспорт.");
+        var note=document.createElement("div"); note.className="ai-msg assistant"; note.textContent="Готово. Изменения сохранены только после твоего подтверждения. Резервная копия создана на устройстве."; var chat=document.getElementById("aiMessages"); if(chat) chat.appendChild(note);
       } catch(e) { aiStatus.textContent="Не удалось сохранить изменения. Исходные данные не затронуты."; }
     }
     function boxHideProposal(){var b=document.getElementById("aiProposal");if(b){b.style.display="none";b.innerHTML="";}}
