@@ -1,81 +1,112 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#080b18">
-<link rel="manifest" href="./manifest.webmanifest">
-<link rel="icon" href="./icon.svg" type="image/svg+xml">
-<title>IDEA MANAGER // COMMAND CENTER</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f4f7f5"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg" type="image/svg+xml">
+<title>IDEA MANAGER — Управление проектами</title>
 <style>
-:root{color-scheme:dark;--bg:#080b18;--panel:rgba(17,24,48,.82);--line:rgba(126,151,255,.2);--text:#f2f5ff;--muted:#9ba8c9;--cyan:#54e7ff;--blue:#7186ff;--violet:#b17cff;--green:#62f5c2;--danger:#ff739b}
-*{box-sizing:border-box}
-body{margin:0;min-height:100vh;color:var(--text);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:radial-gradient(ellipse at 12% -10%,rgba(83,103,255,.27),transparent 42%),radial-gradient(ellipse at 100% 20%,rgba(0,218,255,.12),transparent 35%),linear-gradient(180deg,#0b1023,#070a14 75%);background-attachment:fixed}
-body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.13;background-image:linear-gradient(rgba(128,160,255,.12) 1px,transparent 1px),linear-gradient(90deg,rgba(128,160,255,.12) 1px,transparent 1px);background-size:34px 34px;mask-image:linear-gradient(to bottom,black,transparent 80%)}
-main{position:relative;max-width:760px;margin:auto;padding:calc(22px + env(safe-area-inset-top)) 16px calc(42px + env(safe-area-inset-bottom))}
-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:26px}.brand{font-size:10px;letter-spacing:2.6px;color:var(--cyan);text-shadow:0 0 15px rgba(84,231,255,.55)}.brand b{display:block;color:white;font-size:23px;letter-spacing:1px;margin-top:5px;text-shadow:0 0 20px rgba(113,134,255,.45)}
-.pill{display:inline-flex;align-items:center;gap:5px;background:rgba(84,231,255,.08);border:1px solid rgba(84,231,255,.24);color:#a7f4ff;border-radius:30px;padding:5px 9px;font-size:10px;letter-spacing:.5px;margin:2px}
-.hero{padding:21px 18px 19px;border:1px solid rgba(126,151,255,.27);border-radius:23px;background:linear-gradient(130deg,rgba(28,39,79,.92),rgba(12,18,39,.84));box-shadow:0 16px 45px rgba(0,0,0,.24),inset 0 1px rgba(255,255,255,.06);position:relative;overflow:hidden}
-.hero:after{content:"";position:absolute;width:170px;height:170px;border-radius:50%;right:-65px;top:-85px;background:rgba(84,231,255,.14);filter:blur(30px)}
-.eyebrow{font-size:10px;letter-spacing:2px;color:var(--cyan);text-transform:uppercase}h1{font-size:27px;line-height:1.13;letter-spacing:-.7px;margin:9px 0}.muted,.small{color:var(--muted)}.muted{line-height:1.5;margin:0}.small{font-size:12px;line-height:1.5}
-.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:13px 0 18px}.stat,.card,.idea{background:var(--panel);border:1px solid var(--line);border-radius:19px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:inset 0 1px rgba(255,255,255,.035),0 8px 26px rgba(0,0,0,.16)}
-.stat{padding:14px 12px;position:relative;overflow:hidden}.stat:after{content:"";position:absolute;left:0;bottom:0;width:100%;height:2px;background:linear-gradient(90deg,var(--cyan),var(--blue),transparent)}.stat strong{display:block;font-size:27px;letter-spacing:-1px}.stat span{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.7px}
-.card{margin:13px 0;padding:17px}.card h2{font-size:15px;letter-spacing:.4px;margin:0 0 13px;display:flex;align-items:center;gap:8px}.card h2:before{content:"";width:3px;height:15px;border-radius:4px;background:linear-gradient(var(--cyan),var(--violet));box-shadow:0 0 12px var(--cyan)}
-input,textarea,select{width:100%;min-width:0;background:rgba(7,12,29,.88);border:1px solid rgba(126,151,255,.24);border-radius:13px;padding:13px;color:var(--text);font:inherit;margin:4px 0;outline:none}input:focus,textarea:focus,select:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(84,231,255,.1),0 0 18px rgba(84,231,255,.08)}textarea{min-height:105px;resize:vertical}.grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:11px}
-button{border:1px solid rgba(125,224,255,.45);border-radius:12px;padding:12px 15px;background:linear-gradient(110deg,#5275ff,#8a67f4);color:white;font-weight:650;box-shadow:0 5px 18px rgba(82,117,255,.22);cursor:pointer}button:active{transform:translateY(1px)}button.secondary{background:rgba(31,43,78,.82);border:1px solid rgba(126,151,255,.22);box-shadow:none;color:#dce5ff}
-#backup{margin-top:8px}.idea{margin:10px 0;padding:15px;background:linear-gradient(145deg,rgba(22,31,61,.96),rgba(12,18,37,.9))}.idea h3{margin:0 0 8px;font-size:15px;line-height:1.4}.idea p{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--muted);font-size:13px}
-.idea .pill{background:rgba(113,134,255,.12);border-color:rgba(126,151,255,.2);color:#d5ddff}.idea .actions button{font-size:12px;padding:9px 11px}
-.task{display:flex;gap:10px;align-items:center;padding:10px 2px;border-bottom:1px solid rgba(126,151,255,.12)}.task input{width:18px;height:18px;accent-color:var(--cyan);margin:0}.done{text-decoration:line-through;color:var(--muted)}.empty{text-align:center;padding:24px 12px;color:var(--muted);font-size:13px}
-footer{text-align:center;color:#7180a7;font-size:10px;letter-spacing:1.5px;padding:22px 10px 8px}
-@media(max-width:390px){main{padding-left:12px;padding-right:12px}.stat{padding:12px 9px}.stat strong{font-size:24px}.stat span{font-size:9px}.card{padding:14px}.hero{padding:18px 15px}}
-</style>
-</head>
-<body><main>
-<header><div class="brand">PERSONAL PRODUCTIVITY<b>IDEA MANAGER</b></div><span class="pill">● SYSTEM ONLINE</span></header>
-<section class="hero"><div class="eyebrow">Ваш личный командный центр</div><h1>Идеи превращаются<br>в результат<span style="color:var(--cyan)">.</span></h1><p class="muted">Фиксируй мысли, собирай проекты и двигайся к цели. Данные хранятся локально на этом устройстве.</p></section>
-<div class="stats"><div class="stat"><strong id="total">0</strong><span>идей всего</span></div><div class="stat"><strong id="active">0</strong><span>в работе</span></div><div class="stat"><strong id="finished">0</strong><span>завершено</span></div></div>
-<section class="card"><h2>Быстрая фиксация</h2>
-<textarea id="ideaText" placeholder="Новая идея или задача…"></textarea>
-<div class="grid"><select id="category"><option>Личное</option><option>Работа</option><option>Бизнес</option><option>Финансы</option><option>Технологии</option><option>Дом и семья</option><option>Другое</option></select><select id="priority"><option value="2">P2 · обычный</option><option value="1">P1 · высокий</option><option value="3">P3 · низкий</option></select><input id="deadline" type="date" aria-label="Дедлайн"><input id="budget" type="number" min="0" placeholder="Бюджет, ₽"></div>
-<button id="save">＋ Добавить в систему</button><br><button class="secondary" id="backup">Экспорт резервной копии</button>
+:root{color-scheme:light;--bg:#f3f6f4;--paper:#fff;--ink:#1d302b;--muted:#82918b;--line:#e6ece8;--green:#087f68;--green2:#10a889;--mint:#e4f5ef;--nav:#203b35;--orange:#f0a45b;--red:#d96d70;--shadow:0 8px 28px rgba(29,60,48,.055)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button,input,textarea,select{font:inherit}button{cursor:pointer}
+.layout{min-height:100vh;display:grid;grid-template-columns:230px minmax(0,1fr)}
+.sidebar{background:var(--nav);color:#eaf5ef;padding:28px 17px;display:flex;flex-direction:column;gap:26px;min-height:100vh;position:sticky;top:0;height:100vh}
+.logo{padding:0 13px}.logo-mark{width:34px;height:34px;border-radius:11px;background:#19a987;color:white;display:grid;place-items:center;font-size:19px;font-weight:800;margin-bottom:12px}.logo small{font-size:9px;letter-spacing:1.8px;color:#a6c4b8}.logo strong{display:block;font-size:18px;letter-spacing:.3px;margin-top:4px}
+.nav{display:grid;gap:6px}.nav button{border:0;background:transparent;color:#bfd0c8;text-align:left;padding:12px 13px;border-radius:11px;display:flex;align-items:center;gap:12px;font-weight:550}.nav button.active,.nav button:hover{background:#31564c;color:white}.nav .ico{width:20px;text-align:center;font-size:16px}.side-note{margin-top:auto;border:1px solid #45655b;border-radius:14px;padding:13px;color:#b9d1c7;font-size:11px;line-height:1.5}
+main{min-width:0;padding:30px clamp(18px,4vw,54px) 55px;max-width:1500px;width:100%;margin:auto}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:27px}.crumb{font-size:12px;color:var(--muted)}.crumb b{color:var(--ink);font-weight:650}.top-actions{display:flex;gap:9px;align-items:center}.date-chip{background:white;border:1px solid var(--line);border-radius:10px;padding:9px 12px;color:#60716a;font-size:12px}
+.btn{border:0;border-radius:10px;padding:11px 16px;background:var(--green);color:white;font-weight:650;box-shadow:0 4px 10px #087f681c}.btn:hover{background:#066d5a}.btn.light{background:white;color:var(--green);border:1px solid var(--line);box-shadow:none}.btn.danger{background:#fff1f0;color:#b84c4f;box-shadow:none}
+.page-title{display:flex;justify-content:space-between;align-items:flex-end;gap:15px;margin:0 0 20px}.page-title h1{font-size:25px;letter-spacing:-.7px;margin:0 0 6px}.page-title p{color:var(--muted);margin:0;font-size:13px}
+.hero{background:linear-gradient(112deg,#e1f4ec,#eff8f3 60%,#f7fbf8);border:1px solid #d9eee5;border-radius:18px;padding:24px 26px;display:flex;justify-content:space-between;align-items:center;gap:18px;margin-bottom:18px;overflow:hidden}.hero h2{font-size:22px;margin:0 0 7px;letter-spacing:-.5px}.hero p{margin:0;color:#657e73;line-height:1.5;max-width:520px}.hero-art{font-size:55px;opacity:.72;padding:0 16px}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin:0 0 19px}.metric,.panel{background:var(--paper);border:1px solid var(--line);border-radius:15px;box-shadow:var(--shadow)}.metric{padding:17px 18px;position:relative}.metric .label{font-size:11px;color:var(--muted);margin-bottom:10px}.metric strong{display:block;font-size:27px;letter-spacing:-1px}.metric small{display:block;color:var(--green);font-size:10px;margin-top:5px}.metric .metric-icon{position:absolute;right:15px;top:15px;background:var(--mint);color:var(--green);border-radius:10px;width:32px;height:32px;display:grid;place-items:center}
+.columns{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(260px,1fr);gap:16px}.panel{padding:19px;margin-bottom:16px}.panel-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:15px}.panel h3{margin:0;font-size:14px}.hint{font-size:11px;color:var(--muted)}
+.quick-form textarea,.quick-form input,.quick-form select,.search{width:100%;border:1px solid var(--line);background:#fbfcfb;border-radius:10px;padding:11px 12px;color:var(--ink);outline:none;margin:0}.quick-form textarea{min-height:88px;resize:vertical}.quick-form input:focus,.quick-form textarea:focus,.quick-form select:focus,.search:focus{border-color:#72bda8;box-shadow:0 0 0 3px #10a88914}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:9px}.form-actions{display:flex;gap:8px;align-items:center;margin-top:11px;flex-wrap:wrap}
+.project-list{display:grid;gap:10px}.project{border:1px solid var(--line);border-radius:12px;padding:14px;background:#fff}.project-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.project h4{margin:0 0 8px;font-size:13px;line-height:1.45;overflow-wrap:anywhere}.meta{display:flex;gap:6px;flex-wrap:wrap}.tag{display:inline-flex;padding:5px 8px;border-radius:20px;background:#f0f5f2;color:#64776e;font-size:10px}.tag.green{background:#e5f5ee;color:#087f68}.tag.orange{background:#fff3e7;color:#a96b2c}.tag.red{background:#fff0ef;color:#b95858}.project-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:11px}.mini{border:1px solid var(--line);background:#fff;color:#5d7067;border-radius:8px;padding:7px 9px;font-size:11px}.mini:hover{border-color:#9acbbb;color:var(--green)}
+.task-row{display:flex;align-items:flex-start;gap:10px;padding:11px 0;border-bottom:1px solid #eef2ef}.task-row:last-child{border:0}.task-row input{accent-color:var(--green);width:17px;height:17px;margin:1px 0 0}.task-text{font-size:12px;line-height:1.45}.task-sub{font-size:10px;color:var(--muted);margin-top:4px}.done{text-decoration:line-through;color:#9aa7a0}
+.bar-row{display:grid;grid-template-columns:95px 1fr 35px;align-items:center;gap:10px;margin:13px 0;font-size:11px;color:#718179}.bar{height:8px;background:#edf2ef;border-radius:20px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,#0b9879,#72cdb0);border-radius:20px}.empty{text-align:center;padding:24px 10px;color:#9aa7a0;font-size:12px}
+.section{display:none}.section.active{display:block}.filter-row{display:flex;gap:7px;flex-wrap:wrap;margin:0 0 13px}.filter-row button{border:1px solid var(--line);background:white;color:#65766e;border-radius:9px;padding:8px 12px;font-size:11px}.filter-row button.active{background:var(--mint);color:var(--green);border-color:#c8e9dc}
+footer{text-align:center;color:#a2afa8;font-size:10px;padding:20px 0}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.sidebar{position:fixed;z-index:5;top:auto;bottom:0;left:0;right:0;height:auto;min-height:0;padding:7px 8px calc(7px + env(safe-area-inset-bottom));display:block;border-top:1px solid #426057}.logo,.side-note{display:none}.nav{display:flex;justify-content:space-around;gap:2px}.nav button{flex:1;justify-content:center;flex-direction:column;gap:3px;padding:7px 3px;font-size:9px}.nav .ico{font-size:17px}.layout main{padding:20px 16px calc(100px + env(safe-area-inset-bottom))}.columns{grid-template-columns:1fr}}
+@media(max-width:560px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.metric{padding:14px}.metric strong{font-size:24px}.hero{padding:19px}.hero h2{font-size:19px}.hero-art{font-size:39px;padding:0}.page-title h1{font-size:22px}.date-chip{display:none}.topbar{margin-bottom:20px}.panel{padding:15px}.form-grid{grid-template-columns:1fr 1fr}.project-top{display:block}}
+</style></head>
+<body><div class="layout">
+<aside class="sidebar"><div class="logo"><div class="logo-mark">✦</div><small>ПЕРСОНАЛЬНАЯ СИСТЕМА</small><strong>IDEA MANAGER</strong></div>
+<nav class="nav">
+<button class="active" data-page="dashboard"><span class="ico">▦</span>Обзор</button>
+<button data-page="projects"><span class="ico">▣</span>Проекты</button>
+<button data-page="tasks"><span class="ico">☑</span>Задачи</button>
+<button data-page="analytics"><span class="ico">▥</span>Аналитика</button>
+<button data-page="archive"><span class="ico">◷</span>Архив</button>
+</nav><div class="side-note">Ваше рабочее пространство.<br>Идеи, планы и результаты — в одном месте.</div></aside>
+<main>
+<div class="topbar"><div class="crumb">Рабочее пространство <span> / </span><b id="crumb">Обзор</b></div><div class="top-actions"><span class="date-chip" id="today"></span><button class="btn" id="exportTop">↓ Резервная копия</button></div></div>
+<section class="section active" id="dashboard">
+<div class="page-title"><div><h1>Обзор</h1><p>Добро пожаловать. Вот что происходит в вашей системе.</p></div></div>
+<div class="hero"><div><h2>Планируйте. Действуйте. Достигайте.</h2><p>Собирайте идеи в проекты, разбивайте большие цели на конкретные задачи и отслеживайте прогресс.</p></div><div class="hero-art">✳</div></div>
+<div class="metrics">
+<div class="metric"><div class="metric-icon">✦</div><div class="label">Всего проектов</div><strong id="total">0</strong><small>Все идеи в системе</small></div>
+<div class="metric"><div class="metric-icon">↗</div><div class="label">В работе</div><strong id="active">0</strong><small>Активные проекты</small></div>
+<div class="metric"><div class="metric-icon">✓</div><div class="label">Завершено</div><strong id="finished">0</strong><small>Достигнутые результаты</small></div>
+<div class="metric"><div class="metric-icon">☷</div><div class="label">Задачи выполнены</div><strong id="taskRate">0%</strong><small id="taskCount">0 из 0 задач</small></div>
+</div>
+<div class="columns"><div>
+<section class="panel quick-form"><div class="panel-head"><h3>Быстро добавить идею</h3><span class="hint">Новая запись</span></div>
+<textarea id="ideaText" placeholder="Опишите идею, проект или цель..."></textarea>
+<div class="form-grid"><select id="category"><option>Личное</option><option>Работа</option><option>Бизнес</option><option>Финансы</option><option>Технологии</option><option>Дом и семья</option><option>Другое</option></select><select id="priority"><option value="2">Средний приоритет</option><option value="1">Высокий приоритет</option><option value="3">Низкий приоритет</option></select><input id="deadline" type="date" aria-label="Срок выполнения"><input id="budget" type="number" min="0" placeholder="Бюджет, ₽"></div>
+<div class="form-actions"><button class="btn" id="save">＋ Добавить проект</button><span class="hint">Данные сохраняются на устройстве</span></div></section>
+<section class="panel"><div class="panel-head"><h3>Последние проекты</h3><button class="mini" data-goto="projects">Все проекты →</button></div><div id="recent" class="project-list"></div></section>
+</div><div>
+<section class="panel"><div class="panel-head"><h3>Задачи на контроле</h3><button class="mini" data-goto="tasks">Все задачи →</button></div><div id="dashboardTasks"></div></section>
+<section class="panel"><div class="panel-head"><h3>Структура проектов</h3><span class="hint">По категориям</span></div><div id="categoryBars"></div></section>
+</div></div>
 </section>
-<section class="card"><h2>Проекты и идеи</h2><div class="actions"><button class="secondary" data-filter="all">Все</button><button class="secondary" data-filter="active">В работе</button><button class="secondary" data-filter="done">Завершено</button></div><div id="list"></div></section>
-<section class="card"><h2>Контроль задач</h2><div id="tasks"></div></section>
-<section class="card"><h2>Аналитика системы</h2><div id="report" class="small"></div></section>
-<footer>IDEA MANAGER · COMMAND CENTER · V0.4</footer>
-</main>
+<section class="section" id="projects"><div class="page-title"><div><h1>Проекты и идеи</h1><p>Управляйте приоритетами, сроками и статусами.</p></div><button class="btn" data-goto="dashboard">＋ Новая идея</button></div><div class="filter-row"><button class="active" data-filter="all">Все</button><button data-filter="active">В работе</button><button data-filter="done">Завершённые</button></div><div class="panel"><div class="panel-head"><h3>Список проектов</h3><input class="search" id="search" placeholder="Поиск по проектам..." style="max-width:230px"></div><div id="list" class="project-list"></div></div></section>
+<section class="section" id="tasks"><div class="page-title"><div><h1>Задачи</h1><p>Конкретные действия для продвижения проектов.</p></div></div><div class="panel"><div class="panel-head"><h3>Все задачи</h3><span class="hint" id="taskSummary"></span></div><div id="tasksAll"></div></div></section>
+<section class="section" id="analytics"><div class="page-title"><div><h1>Аналитика</h1><p>Сводные показатели и распределение ресурсов.</p></div></div><div class="metrics"><div class="metric"><div class="label">Активные проекты</div><strong id="aActive">0</strong></div><div class="metric"><div class="label">Завершённые</div><strong id="aDone">0</strong></div><div class="metric"><div class="label">Выполнение задач</div><strong id="aRate">0%</strong></div><div class="metric"><div class="label">Плановый бюджет</div><strong id="aBudget">0 ₽</strong></div></div><div class="columns"><section class="panel"><div class="panel-head"><h3>Проекты по категориям</h3></div><div id="analyticsCats"></div></section><section class="panel"><div class="panel-head"><h3>Состояние системы</h3></div><div id="analyticsSummary" class="hint" style="line-height:2"></div></section></div></section>
+<section class="section" id="archive"><div class="page-title"><div><h1>Архив</h1><p>Завершённые идеи и проекты.</p></div></div><div class="panel"><div id="archiveList" class="project-list"></div></div></section>
+<footer>IDEA MANAGER · ЛИЧНАЯ СИСТЕМА УПРАВЛЕНИЯ</footer>
+</main></div>
 <script>
 const $=id=>document.getElementById(id);
-let ideas=JSON.parse(localStorage.getItem('im_ideas')||'[]'),filter='all';
-function save(){localStorage.setItem('im_ideas',JSON.stringify(ideas));render()}
-function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function addTask(id){const i=ideas.find(x=>x.id===id);const s=prompt('Какое действие нужно выполнить?');if(!s||!s.trim())return;i.tasks.push({id:Date.now(),text:s.trim(),done:false});save()}
+let ideas=JSON.parse(localStorage.getItem('im_ideas')||'[]'),filter='all',page='dashboard';
+const fmt=n=>Number(n||0).toLocaleString('ru-RU');
+const allTasks=()=>ideas.flatMap(i=>(i.tasks||[]).map(t=>({...t,idea:i})));
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function persist(){localStorage.setItem('im_ideas',JSON.stringify(ideas));render()}
+function addTask(id){const i=ideas.find(x=>x.id===id);const s=prompt('Какое действие нужно выполнить?');if(!s||!s.trim())return;i.tasks=i.tasks||[];i.tasks.push({id:Date.now(),text:s.trim(),done:false});persist()}
+function projectCard(i){return '<article class="project"><div class="project-top"><div><h4>'+esc(i.text)+'</h4><div class="meta"><span class="tag">'+esc(i.category||'Другое')+'</span><span class="tag '+(i.priority==1?'red':i.priority==3?'':'orange')+'">Приоритет '+(i.priority==1?'высокий':i.priority==3?'низкий':'средний')+'</span><span class="tag '+(i.status==='done'?'green':'')+'">'+(i.status==='done'?'Завершено':'В работе')+'</span>'+(i.deadline?'<span class="tag">Срок: '+esc(i.deadline)+'</span>':'')+(i.budget?'<span class="tag">'+fmt(i.budget)+' ₽</span>':'')+'</div></div></div><div class="project-actions"><button class="mini" onclick="addTask('+i.id+')">＋ Добавить задачу</button><button class="mini" onclick="toggle('+i.id+')">'+(i.status==='done'?'Вернуть в работу':'Завершить проект')+'</button><button class="mini" onclick="removeIdea('+i.id+')">Удалить</button></div></article>'}
 function render(){
- $('total').textContent=ideas.length;$('active').textContent=ideas.filter(i=>i.status==='active').length;$('finished').textContent=ideas.filter(i=>i.status==='done').length;
- const shown=ideas.filter(i=>filter==='all'||i.status===filter);
- $('list').innerHTML=shown.length?shown.map(i=>'<article class="idea"><h3>'+esc(i.text)+'</h3><span class="pill">'+esc(i.category)+'</span><span class="pill">P'+i.priority+'</span><span class="pill">'+(i.status==='done'?'Завершено':'В работе')+'</span>'+(i.deadline?'<span class="pill">До '+esc(i.deadline)+'</span>':'')+(i.budget?'<span class="pill">'+Number(i.budget).toLocaleString('ru-RU')+' ₽</span>':'')+'<div class="actions"><button class="secondary" onclick="addTask('+i.id+')">＋ Задача</button><button class="secondary" onclick="toggle('+i.id+')">'+(i.status==='done'?'Вернуть в работу':'Завершить')+'</button><button class="secondary" onclick="removeIdea('+i.id+')">Удалить</button></div></article>').join(''):'<div class="empty">Система ожидает первую идею ✦</div>';
- const all=ideas.flatMap(i=>(i.tasks||[]).map(t=>({...t,idea:i})));$('tasks').innerHTML=all.length?all.map(t=>'<div class="task"><input type="checkbox" '+(t.done?'checked':'')+' onchange="checkTask('+t.idea.id+','+t.id+')"><span class="'+(t.done?'done':'')+'">'+esc(t.text)+'</span></div>').join(''):'<div class="empty">Активных задач пока нет.</div>';
- const done=all.filter(t=>t.done).length,budget=ideas.reduce((n,i)=>n+(Number(i.budget)||0),0);$('report').textContent='Активных проектов: '+ideas.filter(i=>i.status==='active').length+' · Завершено: '+ideas.filter(i=>i.status==='done').length+' · Выполнено задач: '+done+'/'+all.length+' · Плановый бюджет: '+budget.toLocaleString('ru-RU')+' ₽';
+const tasks=allTasks(),done=tasks.filter(t=>t.done).length,rate=tasks.length?Math.round(done/tasks.length*100):0,active=ideas.filter(i=>i.status!=='done').length,finished=ideas.filter(i=>i.status==='done').length,budget=ideas.reduce((n,i)=>n+(Number(i.budget)||0),0);
+$('total').textContent=ideas.length;$('active').textContent=active;$('finished').textContent=finished;$('taskRate').textContent=rate+'%';$('taskCount').textContent=done+' из '+tasks.length+' задач';
+$('recent').innerHTML=ideas.length?ideas.slice(0,4).map(projectCard).join(''):'<div class="empty">Пока нет проектов. Добавьте первую идею выше.</div>';
+const pending=tasks.filter(t=>!t.done).slice(0,6);$('dashboardTasks').innerHTML=pending.length?pending.map(t=>'<div class="task-row"><input type="checkbox" onchange="checkTask('+t.idea.id+','+t.id+')"><div><div class="task-text">'+esc(t.text)+'</div><div class="task-sub">'+esc(t.idea.text)+'</div></div></div>').join(''):'<div class="empty">Нет незавершённых задач.</div>';
+const cats={};ideas.forEach(i=>cats[i.category||'Другое']=(cats[i.category||'Другое']||0)+1);
+const bars=Object.entries(cats).sort((a,b)=>b[1]-a[1]);const barHTML=bars.length?bars.map(([k,v])=>'<div class="bar-row"><span>'+esc(k)+'</span><div class="bar"><i style="width:'+Math.round(v/ideas.length*100)+'%"></i></div><b>'+v+'</b></div>').join(''):'<div class="empty">Нет данных для анализа.</div>';
+$('categoryBars').innerHTML=barHTML;$('analyticsCats').innerHTML=barHTML;
+const shown=ideas.filter(i=>(filter==='all'||(filter==='done'?i.status==='done':i.status!=='done'))&&(!($('search')?.value)||i.text.toLowerCase().includes($('search').value.toLowerCase())));
+$('list').innerHTML=shown.length?shown.map(projectCard).join(''):'<div class="empty">Проекты не найдены.</div>';
+$('archiveList').innerHTML=finished?ideas.filter(i=>i.status==='done').map(projectCard).join(''):'<div class="empty">Архив пока пуст.</div>';
+$('tasksAll').innerHTML=tasks.length?tasks.map(t=>'<div class="task-row"><input type="checkbox" '+(t.done?'checked':'')+' onchange="checkTask('+t.idea.id+','+t.id+')"><div><div class="task-text '+(t.done?'done':'')+'">'+esc(t.text)+'</div><div class="task-sub">Проект: '+esc(t.idea.text)+'</div></div></div>').join(''):'<div class="empty">Задач пока нет. Добавьте их внутри проекта.</div>';
+$('taskSummary').textContent=done+' выполнено · '+(tasks.length-done)+' осталось';
+$('aActive').textContent=active;$('aDone').textContent=finished;$('aRate').textContent=rate+'%';$('aBudget').textContent=fmt(budget)+' ₽';
+$('analyticsSummary').innerHTML='Всего идей и проектов: <b>'+ideas.length+'</b><br>Активных: <b>'+active+'</b><br>Завершено: <b>'+finished+'</b><br>Всего задач: <b>'+tasks.length+'</b><br>Выполнено задач: <b>'+done+'</b><br>Общий плановый бюджет: <b>'+fmt(budget)+' ₽</b>';
 }
-window.toggle=id=>{const i=ideas.find(x=>x.id===id);i.status=i.status==='done'?'active':'done';save()};
-window.removeIdea=id=>{if(confirm('Удалить идею и её задачи?')){ideas=ideas.filter(i=>i.id!==id);save()}};
-window.checkTask=(iid,tid)=>{const t=ideas.find(i=>i.id===iid).tasks.find(t=>t.id===tid);t.done=!t.done;save()};
-$('save').onclick=()=>{const text=$('ideaText').value.trim();if(!text){alert('Сначала напиши идею');return}ideas.unshift({id:Date.now(),text,category:$('category').value,priority:$('priority').value,deadline:$('deadline').value,budget:$('budget').value,status:'active',tasks:[]});$('ideaText').value='';$('budget').value='';save()};
-document.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{filter=b.dataset.filter;render()});
-$('backup').onclick=()=>{const a=document.createElement('a'),blob=new Blob([JSON.stringify({version:1,exportedAt:new Date().toISOString(),ideas},null,2)],{type:'application/json'});a.href=URL.createObjectURL(blob);a.download='idea-manager-backup.json';a.click();URL.revokeObjectURL(a.href)};
+window.addTask=addTask;
+window.toggle=id=>{const i=ideas.find(x=>x.id===id);i.status=i.status==='done'?'active':'done';persist()};
+window.removeIdea=id=>{if(confirm('Удалить проект и все его задачи?')){ideas=ideas.filter(i=>i.id!==id);persist()}};
+window.checkTask=(iid,tid)=>{const i=ideas.find(x=>x.id===iid);const t=(i.tasks||[]).find(t=>t.id===tid);if(t){t.done=!t.done;persist()}};
+$('save').onclick=()=>{const text=$('ideaText').value.trim();if(!text){alert('Введите описание идеи или проекта.');return}ideas.unshift({id:Date.now(),text,category:$('category').value,priority:$('priority').value,deadline:$('deadline').value,budget:$('budget').value,status:'active',tasks:[]});$('ideaText').value='';$('budget').value='';persist()};
+function exportBackup(){const a=document.createElement('a'),blob=new Blob([JSON.stringify({version:1,exportedAt:new Date().toISOString(),ideas},null,2)],{type:'application/json'});a.href=URL.createObjectURL(blob);a.download='idea-manager-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+$('exportTop').onclick=exportBackup;
+function go(p){page=p;document.querySelectorAll('.section').forEach(s=>s.classList.toggle('active',s.id===p));document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===p));$('crumb').textContent=({dashboard:'Обзор',projects:'Проекты',tasks:'Задачи',analytics:'Аналитика',archive:'Архив'})[p];}
+document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>go(b.dataset.page));
+document.querySelectorAll('[data-goto]').forEach(b=>b.onclick=()=>go(b.dataset.goto));
+document.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{filter=b.dataset.filter;document.querySelectorAll('[data-filter]').forEach(x=>x.classList.toggle('active',x===b));render()});
+$('search').addEventListener('input',render);
+$('today').textContent=new Intl.DateTimeFormat('ru-RU',{day:'numeric',month:'long',year:'numeric'}).format(new Date());
 render();
 </script>
 <script>
 if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.addEventListener('controllerchange', () => location.reload(), { once: true });
-  addEventListener('load', async () => {
-    try {
-      const registration = await navigator.serviceWorker.register('./sw.js?v=6', { updateViaCache: 'none' });
-      await registration.update();
-    } catch (error) {
-      console.warn('Service worker update failed:', error);
-    }
-  });
+ navigator.serviceWorker.addEventListener('controllerchange',()=>location.reload(),{once:true});
+ addEventListener('load',async()=>{try{const r=await navigator.serviceWorker.register('./sw.js?v=7',{updateViaCache:'none'});await r.update()}catch(e){console.warn(e)}});
 }
-</script>
-</body></html>
+</script></body></html>
