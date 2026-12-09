@@ -1,0 +1,7 @@
+name = "idea-manager-ai"
+main = "worker/idea-ai-worker.js"
+compatibility_date = "2026-12-09"
+
+[vars]
+ALLOWED_ORIGIN = "https://darik5245.github.io"
+OPENAI_MODEL = "gpt-6.2-astra"
