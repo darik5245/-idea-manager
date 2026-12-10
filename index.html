@@ -67,7 +67,7 @@ footer{text-align:center;color:#a2afa8;font-size:10px;padding:20px 0}
 <button data-page="archive"><span class="ico">◷</span>Архив</button>
 </nav><div class="side-note">Ваше рабочее пространство.<br>Идеи, планы и результаты — в одном месте.</div></aside>
 <main>
-<div class="topbar"><div class="crumb">Рабочее пространство <span> / </span><b id="crumb">Обзор</b></div><div class="top-actions"><span class="date-chip" id="today"></span><button class="btn" id="exportTop">↓ Резервная копия</button></div></div>
+<div class="topbar"><div class="crumb">Рабочее пространство <span> / </span><b id="crumb">Обзор</b></div><div class="top-actions"><span class="date-chip" id="today"></span><button class="btn light" id="importTop">↑ Восстановить</button><input id="importFile" type="file" accept="application/json,.json" hidden><button class="btn" id="exportTop">↓ Резервная копия</button></div></div>
 <section class="section active" id="dashboard">
 <div class="page-title"><div><h1>Обзор</h1><p>Добро пожаловать. Вот что происходит в вашей системе.</p></div></div>
 <div class="hero"><div><h2>Планируйте. Действуйте. Достигайте.</h2><p>Собирайте идеи в проекты, разбивайте большие цели на конкретные задачи и отслеживайте прогресс.</p></div><div class="hero-art">✳</div></div>
@@ -138,6 +138,27 @@ window.checkTask=(iid,tid)=>{const i=ideas.find(x=>x.id===iid);const t=(i.tasks|
 $('save').onclick=()=>{const text=$('ideaText').value.trim();if(!text){alert('Введите описание идеи или проекта.');return}ideas.unshift({id:Date.now(),text,category:$('category').value,priority:$('priority').value,startDate:$('startDate').value,endDate:$('endDate').value,deadline:$('endDate').value,budget:$('budget').value,status:'active',tasks:[]});$('ideaText').value='';$('budget').value='';$('startDate').value='';$('endDate').value='';persist()};
 function exportBackup(){const a=document.createElement('a'),blob=new Blob([JSON.stringify({version:1,exportedAt:new Date().toISOString(),ideas},null,2)],{type:'application/json'});a.href=URL.createObjectURL(blob);a.download='idea-manager-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 $('exportTop').onclick=exportBackup;
+$('importTop').onclick=()=>$('importFile').click();
+$('importFile').addEventListener('change',async e=>{
+ const file=e.target.files&&e.target.files[0];if(!file)return;
+ try{
+  const parsed=JSON.parse(await file.text());
+  const incoming=Array.isArray(parsed)?parsed:parsed&&Array.isArray(parsed.ideas)?parsed.ideas:null;
+  if(!incoming||!incoming.length)throw new Error('В файле не найден список записей.');
+  if(incoming.some(x=>!x||x.id==null||typeof x.text!=='string'||!x.text.trim()||!['active','done'].includes(x.status)||!Array.isArray(x.tasks)))throw new Error('Структура файла не похожа на резервную копию IDEA MANAGER.');
+  const current=Array.isArray(ideas)?ideas:[];
+  const ids=new Set(current.map(x=>String(x.id)));
+  const additions=incoming.filter(x=>!ids.has(String(x.id)));
+  const backup={version:1,exportedAt:new Date().toISOString(),ideas:current};
+  const a=document.createElement('a'),blob=new Blob([JSON.stringify(backup,null,2)],{type:'application/json'});
+  a.href=URL.createObjectURL(blob);a.download='idea-manager-before-restore.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500);
+  ideas=current.concat(additions);
+  localStorage.setItem('im_ideas',JSON.stringify(ideas));
+  render();
+  alert('Восстановление завершено. Добавлено записей: '+additions.length+'. Всего записей: '+ideas.length+'. Текущие записи сохранены; страховочная копия скачана.');
+ }catch(err){alert('Не удалось восстановить резервную копию: '+err.message);}
+ finally{e.target.value='';}
+});
 function go(p){page=p;document.querySelectorAll('.section').forEach(s=>s.classList.toggle('active',s.id===p));document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===p));$('crumb').textContent=({dashboard:'Обзор',projects:'Проекты',tasks:'Задачи',calendar:'Календарь',assistant:'IDEA AI',analytics:'Аналитика',archive:'Архив',assistant:'IDEA AI'})[p];}
 document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>go(b.dataset.page));
 document.querySelectorAll('[data-goto]').forEach(b=>b.onclick=()=>go(b.dataset.goto));
