@@ -88,7 +88,7 @@ footer{text-align:center;color:#a2afa8;font-size:10px;padding:20px 0}
 <section class="panel"><div class="panel-head"><h3>Структура проектов</h3><span class="hint">По категориям</span></div><div id="categoryBars"></div></section>
 </div></div>
 </section>
-<section class="section" id="projects"><div class="page-title"><div><h1>Проекты и идеи</h1><p>Управляйте приоритетами, сроками и статусами.</p></div><button class="btn" data-goto="dashboard">＋ Новая идея</button></div><div class="filter-row"><button class="active" data-filter="all">Все</button><button data-filter="active">В работе</button><button data-filter="done">Завершённые</button></div><div class="panel"><div class="panel-head"><h3>Список проектов</h3><input class="search" id="search" placeholder="Поиск по проектам..." style="max-width:230px"></div><div id="list" class="project-list"></div></div></section>
+<section class="section" id="projects"><div class="page-title"><div><h1>Проекты и идеи</h1><p>Управляйте приоритетами, сроками и статусами.</p></div><button class="btn" data-goto="dashboard">＋ Новая идея</button></div><div class="panel"><div class="panel-head"><h3>Папки проектов</h3><span class="hint">Новые проекты автоматически попадают в папку по выбранной категории</span></div><div class="filter-row"><button class="active" data-folder="all">Все папки</button><button data-folder="Личное">Личное</button><button data-folder="Работа">Работа</button><button data-folder="Финансы">Финансы</button><button data-folder="other">Другие категории</button></div></div><div class="filter-row"><button class="active" data-filter="all">Все активные</button><button data-filter="active">В работе</button></div><div class="panel"><div class="panel-head"><h3>Активные проекты</h3><input class="search" id="search" placeholder="Поиск по проектам..." style="max-width:230px"></div><div id="list" class="project-list"></div></div></section>
 <section class="section" id="tasks"><div class="page-title"><div><h1>Задачи</h1><p>Конкретные действия для продвижения проектов.</p></div></div><div class="panel"><div class="panel-head"><h3>Все задачи</h3><span class="hint" id="taskSummary"></span></div><div id="tasksAll"></div></div></section>
 <section class="section" id="calendar"><div class="page-title"><div><h1>Календарь</h1><p>Планирование проектов по датам.</p></div></div><div class="panel"><div class="panel-head"><button class="mini" id="prevMonth">‹</button><strong id="calMonth"></strong><button class="mini" id="nextMonth">›</button><button class="mini" id="todayMonth">Сегодня</button></div><div id="calendarGrid" class="calendar-grid"></div></div></section><section class="section" id="assistant">
 <div class="page-title"><div><h1>IDEA AI</h1><p>Интеллектуальный менеджер твоих проектов. Анализирует, планирует и предлагает решения.</p></div><span class="tag green">Cloudflare AI · бесплатный тариф</span></div>
@@ -107,7 +107,7 @@ footer{text-align:center;color:#a2afa8;font-size:10px;padding:20px 0}
 </main></div>
 <script>
 const $=id=>document.getElementById(id);
-let ideas=JSON.parse(localStorage.getItem('im_ideas')||'[]'),filter='all',page='dashboard';
+let ideas=JSON.parse(localStorage.getItem('im_ideas')||'[]'),filter='all',folder='all',page='dashboard';
 const fmt=n=>Number(n||0).toLocaleString('ru-RU');
 const allTasks=()=>ideas.flatMap(i=>(i.tasks||[]).map(t=>({...t,idea:i})));
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -123,7 +123,7 @@ const pending=tasks.filter(t=>!t.done).slice(0,6);$('dashboardTasks').innerHTML=
 const cats={};ideas.forEach(i=>cats[i.category||'Другое']=(cats[i.category||'Другое']||0)+1);
 const bars=Object.entries(cats).sort((a,b)=>b[1]-a[1]);const barHTML=bars.length?bars.map(([k,v])=>'<div class="bar-row"><span>'+esc(k)+'</span><div class="bar"><i style="width:'+Math.round(v/ideas.length*100)+'%"></i></div><b>'+v+'</b></div>').join(''):'<div class="empty">Нет данных для анализа.</div>';
 $('categoryBars').innerHTML=barHTML;$('analyticsCats').innerHTML=barHTML;
-const shown=ideas.filter(i=>(filter==='all'||(filter==='done'?i.status==='done':i.status!=='done'))&&(!($('search')?.value)||i.text.toLowerCase().includes($('search').value.toLowerCase())));
+const shown=ideas.filter(i=>i.status!=='done'&&(folder==='all'||(folder==='other'?!['Личное','Работа','Финансы'].includes(i.category||'Другое'):(i.category||'Другое')===folder))&&(!($('search')?.value)||i.text.toLowerCase().includes($('search').value.toLowerCase())));
 $('list').innerHTML=shown.length?shown.map(projectCard).join(''):'<div class="empty">Проекты не найдены.</div>';
 renderCalendar();$('archiveList').innerHTML=finished?ideas.filter(i=>i.status==='done').map(projectCard).join(''):'<div class="empty">Архив пока пуст.</div>';
 $('tasksAll').innerHTML=tasks.length?tasks.map(t=>'<div class="task-row"><input type="checkbox" '+(t.done?'checked':'')+' onchange="checkTask('+t.idea.id+','+t.id+')"><div><div class="task-text '+(t.done?'done':'')+'">'+esc(t.text)+'</div><div class="task-sub">Проект: '+esc(t.idea.text)+'</div></div></div>').join(''):'<div class="empty">Задач пока нет. Добавьте их внутри проекта.</div>';
@@ -163,6 +163,7 @@ function go(p){page=p;document.querySelectorAll('.section').forEach(s=>s.classLi
 document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>go(b.dataset.page));
 document.querySelectorAll('[data-goto]').forEach(b=>b.onclick=()=>go(b.dataset.goto));
 document.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{filter=b.dataset.filter;document.querySelectorAll('[data-filter]').forEach(x=>x.classList.toggle('active',x===b));render()});
+document.querySelectorAll('[data-folder]').forEach(b=>b.onclick=()=>{folder=b.dataset.folder;document.querySelectorAll('[data-folder]').forEach(x=>x.classList.toggle('active',x===b));go('projects');render()});
 $('search').addEventListener('input',render);
 $('today').textContent=new Intl.DateTimeFormat('ru-RU',{day:'numeric',month:'long',year:'numeric'}).format(new Date());
 render();
