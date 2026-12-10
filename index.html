@@ -118,7 +118,7 @@ function projectCard(i){return '<article class="project"><div class="project-top
 function render(){
 const tasks=allTasks(),done=tasks.filter(t=>t.done).length,rate=tasks.length?Math.round(done/tasks.length*100):0,active=ideas.filter(i=>i.status!=='done').length,finished=ideas.filter(i=>i.status==='done').length,budget=ideas.reduce((n,i)=>n+(Number(i.budget)||0),0);
 $('total').textContent=ideas.length;$('active').textContent=active;$('finished').textContent=finished;$('taskRate').textContent=rate+'%';$('taskCount').textContent=done+' из '+tasks.length+' задач';
-$('recent').innerHTML=ideas.length?ideas.slice(0,4).map(projectCard).join(''):'<div class="empty">Пока нет проектов. Добавьте первую идею выше.</div>';
+const recentActive=ideas.filter(i=>i.status!=='done').slice(0,4);$('recent').innerHTML=recentActive.length?recentActive.map(projectCard).join(''):'<div class="empty">Нет активных проектов. Завершённые находятся в архиве.</div>';
 const pending=tasks.filter(t=>!t.done).slice(0,6);$('dashboardTasks').innerHTML=pending.length?pending.map(t=>'<div class="task-row"><input type="checkbox" onchange="checkTask('+t.idea.id+','+t.id+')"><div><div class="task-text">'+esc(t.text)+'</div><div class="task-sub">'+esc(t.idea.text)+'</div></div></div>').join(''):'<div class="empty">Нет незавершённых задач.</div>';
 const cats={};ideas.forEach(i=>cats[i.category||'Другое']=(cats[i.category||'Другое']||0)+1);
 const bars=Object.entries(cats).sort((a,b)=>b[1]-a[1]);const barHTML=bars.length?bars.map(([k,v])=>'<div class="bar-row"><span>'+esc(k)+'</span><div class="bar"><i style="width:'+Math.round(v/ideas.length*100)+'%"></i></div><b>'+v+'</b></div>').join(''):'<div class="empty">Нет данных для анализа.</div>';
@@ -132,7 +132,7 @@ $('aActive').textContent=active;$('aDone').textContent=finished;$('aRate').textC
 $('analyticsSummary').innerHTML='Всего идей и проектов: <b>'+ideas.length+'</b><br>Активных: <b>'+active+'</b><br>Завершено: <b>'+finished+'</b><br>Всего задач: <b>'+tasks.length+'</b><br>Выполнено задач: <b>'+done+'</b><br>Общий плановый бюджет: <b>'+fmt(budget)+' ₽</b>';
 }
 window.addTask=addTask;
-window.toggle=id=>{const i=ideas.find(x=>x.id===id);i.status=i.status==='done'?'active':'done';persist()};
+window.toggle=id=>{const i=ideas.find(x=>String(x.id)===String(id));if(!i)return;const completing=i.status!=='done';i.status=completing?'done':'active';persist();if(completing){go('archive');}else{go('projects');}};
 window.removeIdea=id=>{if(confirm('Удалить проект и все его задачи?')){ideas=ideas.filter(i=>i.id!==id);persist()}};
 window.checkTask=(iid,tid)=>{const i=ideas.find(x=>x.id===iid);const t=(i.tasks||[]).find(t=>t.id===tid);if(t){t.done=!t.done;persist()}};
 $('save').onclick=()=>{const text=$('ideaText').value.trim();if(!text){alert('Введите описание идеи или проекта.');return}ideas.unshift({id:Date.now(),text,category:$('category').value,priority:$('priority').value,startDate:$('startDate').value,endDate:$('endDate').value,deadline:$('endDate').value,budget:$('budget').value,status:'active',tasks:[]});$('ideaText').value='';$('budget').value='';$('startDate').value='';$('endDate').value='';persist()};
