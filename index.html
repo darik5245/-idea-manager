@@ -190,6 +190,20 @@ footer{color:#5e7b90}
  }
 }
 
+/* Task workflow refinements */
+.task-toolbar{display:grid;gap:12px;margin-bottom:16px}
+.task-toolbar .search{width:100%;max-width:none!important}
+.task-filters{margin:0;gap:8px;flex-wrap:wrap}
+.task-filters button{font-size:12px;padding:9px 13px}
+.task-row{display:flex;align-items:flex-start;gap:12px;padding:13px 4px}
+.task-row input{width:18px;height:18px;margin-top:2px;flex:0 0 auto}
+.task-row>div{min-width:0;flex:1}
+.task-text{line-height:1.45;overflow-wrap:anywhere}
+.task-sub{font-size:12px;margin-top:4px;line-height:1.4}
+#dashboardTasks .task-row{padding:10px 3px}
+#dashboardTasks .task-row input{width:17px;height:17px}
+@media(max-width:560px){.task-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.task-filters button{width:100%;min-height:40px}}
+
 </style></head>
 <body><div class="layout">
 <aside class="sidebar"><div class="logo"><div class="logo-mark">✦</div><small>ПЕРСОНАЛЬНАЯ СИСТЕМА</small><strong>IDEA MANAGER</strong></div>
@@ -219,12 +233,12 @@ footer{color:#5e7b90}
 <div class="form-actions"><button class="btn" id="save">＋ Добавить проект</button><span class="hint">Данные сохраняются на устройстве</span></div></section>
 <section class="panel"><div class="panel-head"><h3>Последние проекты</h3><button class="mini" data-goto="projects">Все проекты →</button></div><div id="recent" class="project-list"></div></section>
 </div><div>
-<section class="panel"><div class="panel-head"><h3>Задачи на контроле</h3><button class="mini" data-goto="tasks">Все задачи →</button></div><div id="dashboardTasks"></div></section>
+<section class="panel"><div class="panel-head"><h3>Фокус на сегодня</h3><button class="mini" data-goto="tasks">Все задачи →</button></div><div id="dashboardTasks"></div></section>
 <section class="panel"><div class="panel-head"><h3>Структура проектов</h3><span class="hint">По категориям</span></div><div id="categoryBars"></div></section>
 </div></div>
 </section>
 <section class="section" id="projects"><div class="page-title"><div><h1>Проекты и идеи</h1><p>Управляйте приоритетами, сроками и статусами.</p></div><button class="btn" data-goto="dashboard">＋ Новая идея</button></div><div class="panel"><div class="panel-head"><h3>Папки проектов</h3><span class="hint">Новые проекты автоматически попадают в папку по выбранной категории</span></div><div class="filter-row"><button class="active" data-folder="all">Все папки</button><button data-folder="Личное">Личное</button><button data-folder="Работа">Работа</button><button data-folder="Финансы">Финансы</button><button data-folder="other">Другие категории</button></div></div><div class="filter-row"><button class="active" data-filter="all">Все активные</button><button data-filter="active">В работе</button></div><div class="panel"><div class="panel-head"><h3>Активные проекты</h3><input class="search" id="search" placeholder="Поиск по проектам..." style="max-width:230px"></div><div id="list" class="project-list"></div></div></section>
-<section class="section" id="tasks"><div class="page-title"><div><h1>Задачи</h1><p>Конкретные действия для продвижения проектов.</p></div></div><div class="panel"><div class="panel-head"><h3>Все задачи</h3><span class="hint" id="taskSummary"></span></div><div id="tasksAll"></div></div></section>
+<section class="section" id="tasks"><div class="page-title"><div><h1>Задачи</h1><p>Единый список действий по всем проектам.</p></div></div><div class="panel"><div class="task-toolbar"><input class="search" id="taskSearch" placeholder="Поиск по задачам и проектам..." aria-label="Поиск по задачам"><div class="filter-row task-filters"><button class="active" data-task-filter="open">Незавершённые</button><button data-task-filter="all">Все задачи</button><button data-task-filter="done">Выполненные</button><button data-task-filter="high">Высокий приоритет</button></div></div><div class="panel-head"><h3>Список задач</h3><span class="hint" id="taskSummary"></span></div><div id="tasksAll"></div></div></section>
 <section class="section" id="calendar"><div class="page-title"><div><h1>Календарь</h1><p>Планирование проектов по датам.</p></div></div><div class="panel"><div class="panel-head"><button class="mini" id="prevMonth">‹</button><strong id="calMonth"></strong><button class="mini" id="nextMonth">›</button><button class="mini" id="todayMonth">Сегодня</button></div><div id="calendarGrid" class="calendar-grid"></div></div></section><section class="section" id="assistant">
 <div class="page-title"><div><h1>IDEA AI</h1><p>Интеллектуальный менеджер твоих проектов. Анализирует, планирует и предлагает решения.</p></div><span class="tag green">Cloudflare AI · бесплатный тариф</span></div>
 <div class="panel"><div class="panel-head"><h3>Подключение</h3><span class="ai-status" id="aiConnection">Не настроено</span></div>
@@ -242,7 +256,7 @@ footer{color:#5e7b90}
 </main></div>
 <script>
 const $=id=>document.getElementById(id);
-let ideas=JSON.parse(localStorage.getItem('im_ideas')||'[]'),filter='all',folder='all',page='dashboard';
+let ideas=JSON.parse(localStorage.getItem('im_ideas')||'[]'),filter='all',folder='all',page='dashboard',taskFilter='open';
 const fmt=n=>Number(n||0).toLocaleString('ru-RU');
 const allTasks=()=>ideas.flatMap(i=>(i.tasks||[]).map(t=>({...t,idea:i})));
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -262,8 +276,9 @@ $('categoryBars').innerHTML=barHTML;$('analyticsCats').innerHTML=barHTML;
 const shown=ideas.filter(i=>i.status!=='done'&&(folder==='all'||(folder==='other'?!['Личное','Работа','Финансы'].includes(i.category||'Другое'):(i.category||'Другое')===folder))&&(!($('search')?.value)||i.text.toLowerCase().includes($('search').value.toLowerCase())));
 $('list').innerHTML=shown.length?shown.map(projectCard).join(''):'<div class="empty">Проекты не найдены.</div>';
 renderCalendar();$('archiveList').innerHTML=finished?ideas.filter(i=>i.status==='done').map(projectCard).join(''):'<div class="empty">Архив пока пуст.</div>';
-$('tasksAll').innerHTML=tasks.length?tasks.map(t=>'<div class="task-row"><input type="checkbox" '+(t.done?'checked':'')+' onchange="checkTask('+t.idea.id+','+t.id+')"><div><div class="task-text '+(t.done?'done':'')+'">'+esc(t.text)+'</div><div class="task-sub">Проект: '+esc(t.idea.text)+'</div></div></div>').join(''):'<div class="empty">Задач пока нет. Добавьте их внутри проекта.</div>';
-$('taskSummary').textContent=done+' выполнено · '+(tasks.length-done)+' осталось';
+const tq=($('taskSearch')?.value||'').trim().toLocaleLowerCase('ru-RU');const visibleTasks=tasks.filter(t=>(taskFilter==='all'||(taskFilter==='open'&&!t.done)||(taskFilter==='done'&&t.done)||(taskFilter==='high'&&!t.done&&Number(t.idea.priority)===1))&&(!tq||(String(t.text||'').toLocaleLowerCase('ru-RU').includes(tq)||String(t.idea.text||'').toLocaleLowerCase('ru-RU').includes(tq))));
+$('tasksAll').innerHTML=visibleTasks.length?visibleTasks.map(t=>'<div class="task-row"><input type="checkbox" '+(t.done?'checked':'')+' onchange="checkTask('+t.idea.id+','+t.id+')"><div><div class="task-text '+(t.done?'done':'')+'">'+esc(t.text)+'</div><div class="task-sub">Проект: '+esc(t.idea.text)+' · '+esc(t.idea.category||'Другое')+(Number(t.idea.priority)===1?' · Высокий приоритет':'')+'</div></div></div>').join(''):(tasks.length?'<div class="empty">По этим условиям задачи не найдены.</div>':'<div class="empty">Задач пока нет. Добавьте их внутри проекта.</div>');
+$('taskSummary').textContent=visibleTasks.length+' показано · '+done+' выполнено · '+(tasks.length-done)+' осталось';
 $('aActive').textContent=active;$('aDone').textContent=finished;$('aRate').textContent=rate+'%';$('aBudget').textContent=fmt(budget)+' ₽';
 $('analyticsSummary').innerHTML='Всего идей и проектов: <b>'+ideas.length+'</b><br>Активных: <b>'+active+'</b><br>Завершено: <b>'+finished+'</b><br>Всего задач: <b>'+tasks.length+'</b><br>Выполнено задач: <b>'+done+'</b><br>Общий плановый бюджет: <b>'+fmt(budget)+' ₽</b>';
 }
@@ -301,6 +316,8 @@ document.querySelectorAll('[data-goto]').forEach(b=>b.onclick=()=>go(b.dataset.g
 document.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{filter=b.dataset.filter;document.querySelectorAll('[data-filter]').forEach(x=>x.classList.toggle('active',x===b));render()});
 document.querySelectorAll('[data-folder]').forEach(b=>b.onclick=()=>{folder=b.dataset.folder;document.querySelectorAll('[data-folder]').forEach(x=>x.classList.toggle('active',x===b));go('projects');render()});
 $('search').addEventListener('input',render);
+ $('taskSearch').addEventListener('input',render);
+ document.querySelectorAll('[data-task-filter]').forEach(b=>b.onclick=()=>{taskFilter=b.dataset.taskFilter;document.querySelectorAll('[data-task-filter]').forEach(x=>x.classList.toggle('active',x===b));render()});
 $('today').textContent=new Intl.DateTimeFormat('ru-RU',{day:'numeric',month:'long',year:'numeric'}).format(new Date());
 render();
 
