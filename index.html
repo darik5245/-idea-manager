@@ -124,6 +124,18 @@ main{max-width:1600px}
 .metric .label{color:#88a2b6}.metric strong{color:#f0fdff}
 .metric .metric-icon{background:#10343a;color:#00e5c3;border:1px solid #1d6570}
 .panel h3{color:#dff8ff}
+/* List inputs: keep text readable on the cyberpunk dark surface */
+.list-form input,.list-item-input{
+ background:#091522!important;
+ color:#e5f7ff!important;
+ border:1px solid #2a4357!important;
+ caret-color:#00e5c3;
+}
+.list-form input::placeholder,.list-item-input::placeholder{color:#7894a8!important;opacity:1}
+.list-form input:focus,.list-item-input:focus{
+ border-color:#00cdb4!important;
+ box-shadow:0 0 0 3px #00e5c31a!important;
+}
 .quick-form textarea,.quick-form input,.quick-form select,.search,.ai-input,.ai-config input{
  background:#091522;color:#e5f7ff;border:1px solid #2a4357;
 }
