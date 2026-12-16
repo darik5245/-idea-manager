@@ -204,13 +204,13 @@ footer{color:#5e7b90}
 #dashboardTasks .task-row input{width:17px;height:17px}
 @media(max-width:560px){.task-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.task-filters button{width:100%;min-height:40px}}
 
-</style></head>
+.list-form{display:flex;gap:9px;margin-bottom:16px}.list-form input,.list-item-input{min-width:0;flex:1;border:1px solid var(--line);background:#fbfcfb;border-radius:10px;padding:11px 12px;color:var(--ink)}.list-card{border:1px solid var(--line);border-radius:13px;padding:15px;margin-bottom:12px;background:var(--paper)}.list-card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:12px}.list-card h3{margin:0 0 5px;font-size:15px}.list-progress,.list-archive-note{font-size:11px;color:var(--muted)}.list-item{display:flex;align-items:center;gap:10px;padding:10px 3px;border-top:1px solid var(--line)}.list-item input{width:19px;height:19px;flex:0 0 auto;accent-color:var(--green)}.list-item span{min-width:0;flex:1;overflow-wrap:anywhere;line-height:1.4}.list-item.done span{text-decoration:line-through;color:var(--muted);opacity:.75}.list-add-row{display:flex;gap:8px;margin-top:12px}@media(max-width:560px){.list-form{flex-direction:column}}</style></head>
 <body><div class="layout">
 <aside class="sidebar"><div class="logo"><div class="logo-mark">✦</div><small>ПЕРСОНАЛЬНАЯ СИСТЕМА</small><strong>IDEA MANAGER</strong></div>
 <nav class="nav">
 <button class="active" data-page="dashboard"><span class="ico">▦</span>Обзор</button>
 <button data-page="projects"><span class="ico">▣</span>Проекты</button>
-<button data-page="tasks"><span class="ico">☑</span>Задачи</button><button data-page="calendar"><span class="ico">▦</span>Календарь</button>
+<button data-page="tasks"><span class="ico">☑</span>Задачи</button><button data-page="lists"><span class="ico">☷</span>Списки</button><button data-page="calendar"><span class="ico">▦</span>Календарь</button>
 <button data-page="assistant"><span class="ico">✧</span>IDEA AI</button>
 <button data-page="analytics"><span class="ico">▥</span>Аналитика</button>
 <button data-page="archive"><span class="ico">◷</span>Архив</button>
@@ -239,7 +239,7 @@ footer{color:#5e7b90}
 </section>
 <section class="section" id="projects"><div class="page-title"><div><h1>Проекты и идеи</h1><p>Управляйте приоритетами, сроками и статусами.</p></div><button class="btn" data-goto="dashboard">＋ Новая идея</button></div><div class="panel"><div class="panel-head"><h3>Папки проектов</h3><span class="hint">Новые проекты автоматически попадают в папку по выбранной категории</span></div><div class="filter-row"><button class="active" data-folder="all">Все папки</button><button data-folder="Личное">Личное</button><button data-folder="Работа">Работа</button><button data-folder="Финансы">Финансы</button><button data-folder="other">Другие категории</button></div></div><div class="filter-row"><button class="active" data-filter="all">Все активные</button><button data-filter="active">В работе</button></div><div class="panel"><div class="panel-head"><h3>Активные проекты</h3><input class="search" id="search" placeholder="Поиск по проектам..." style="max-width:230px"></div><div id="list" class="project-list"></div></div></section>
 <section class="section" id="tasks"><div class="page-title"><div><h1>Задачи</h1><p>Единый список действий по всем проектам.</p></div></div><div class="panel"><div class="task-toolbar"><input class="search" id="taskSearch" placeholder="Поиск по задачам и проектам..." aria-label="Поиск по задачам"><div class="filter-row task-filters"><button class="active" data-task-filter="open">Незавершённые</button><button data-task-filter="all">Все задачи</button><button data-task-filter="done">Выполненные</button><button data-task-filter="high">Высокий приоритет</button></div></div><div class="panel-head"><h3>Список задач</h3><span class="hint" id="taskSummary"></span></div><div id="tasksAll"></div></div></section>
-<section class="section" id="calendar"><div class="page-title"><div><h1>Календарь</h1><p>Планирование проектов по датам.</p></div></div><div class="panel"><div class="panel-head"><button class="mini" id="prevMonth">‹</button><strong id="calMonth"></strong><button class="mini" id="nextMonth">›</button><button class="mini" id="todayMonth">Сегодня</button></div><div id="calendarGrid" class="calendar-grid"></div></div></section><section class="section" id="assistant">
+<section class="section" id="lists"><div class="page-title"><div><h1>Списки</h1><p>Покупки, сборы, дела и любые пункты с отметками выполнения.</p></div></div><div class="panel"><form class="list-form" id="newListForm"><input id="newListTitle" maxlength="100" placeholder="Название списка, например «Покупки»" required><button class="btn" type="submit">＋ Создать список</button></form><div class="panel-head"><h3>Активные списки</h3><span class="hint" id="activeListCount"></span></div><div id="activeLists"></div></div><div class="panel"><div class="panel-head"><h3>Архив списков</h3><span class="hint" id="archivedListCount"></span></div><p class="list-archive-note">Сюда автоматически попадают списки, в которых выполнены все пункты.</p><div id="archivedLists"></div></div></section><section class="section" id="calendar"><div class="page-title"><div><h1>Календарь</h1><p>Планирование проектов по датам.</p></div></div><div class="panel"><div class="panel-head"><button class="mini" id="prevMonth">‹</button><strong id="calMonth"></strong><button class="mini" id="nextMonth">›</button><button class="mini" id="todayMonth">Сегодня</button></div><div id="calendarGrid" class="calendar-grid"></div></div></section><section class="section" id="assistant">
 <div class="page-title"><div><h1>IDEA AI</h1><p>Интеллектуальный менеджер твоих проектов. Анализирует, планирует и предлагает решения.</p></div><span class="tag green">Cloudflare AI · бесплатный тариф</span></div>
 <div class="panel"><div class="panel-head"><h3>Подключение</h3><span class="ai-status" id="aiConnection">Не настроено</span></div>
 <div class="ai-config"><input id="aiEndpoint" type="url" placeholder="Адрес Cloudflare Worker"><input id="aiAccess" type="password" placeholder="Код доступа к IDEA AI"></div>
@@ -257,10 +257,29 @@ footer{color:#5e7b90}
 <script>
 const $=id=>document.getElementById(id);
 let ideas=JSON.parse(localStorage.getItem('im_ideas')||'[]'),filter='all',folder='all',page='dashboard',taskFilter='open';
+const LISTS_KEY='im_checklists_v1';
+let checklists=(()=>{try{const x=JSON.parse(localStorage.getItem(LISTS_KEY)||'[]');return Array.isArray(x)?x:[]}catch(e){return []}})();
 const fmt=n=>Number(n||0).toLocaleString('ru-RU');
 const allTasks=()=>ideas.flatMap(i=>(i.tasks||[]).map(t=>({...t,idea:i})));
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function persist(){localStorage.setItem('im_ideas',JSON.stringify(ideas));render()}
+
+function persistLists(){localStorage.setItem(LISTS_KEY,JSON.stringify(checklists));renderLists()}
+function renderLists(){
+ const active=checklists.filter(x=>x.status!=='done'),archived=checklists.filter(x=>x.status==='done');
+ $('activeListCount').textContent=active.length+' активных';$('archivedListCount').textContent=archived.length+' в архиве';
+ const card=(list,isArchived)=>{const items=Array.isArray(list.items)?list.items:[],done=items.filter(x=>x.done).length;
+  return '<article class="list-card"><div class="list-card-head"><div><h3>'+esc(list.title)+'</h3><div class="list-progress">'+done+' из '+items.length+' выполнено'+(isArchived?' · Завершено':'')+'</div></div>'+(isArchived?'<button class="mini" onclick="restoreChecklist('+list.id+')">Вернуть из архива</button>':'<button class="mini" onclick="deleteChecklist('+list.id+')">Удалить</button>')+'</div>'+(items.length?items.map(item=>'<label class="list-item '+(item.done?'done':'')+'"><input type="checkbox" '+(item.done?'checked':'')+(isArchived?' disabled':'')+' onchange="toggleChecklistItem('+list.id+','+item.id+')"><span>'+esc(item.text)+'</span></label>').join(''):'<div class="empty">Пока нет пунктов. Добавьте первый ниже.</div>')+(isArchived?'':'<form class="list-add-row" onsubmit="addChecklistItem(event,'+list.id+')"><input class="list-item-input" id="item-'+list.id+'" maxlength="180" placeholder="Добавить пункт..." required><button class="mini" type="submit">＋ Добавить</button></form>')+'</article>'
+ };
+ $('activeLists').innerHTML=active.length?active.map(x=>card(x,false)).join(''):'<div class="empty">Активных списков пока нет. Создайте первый список выше.</div>';
+ $('archivedLists').innerHTML=archived.length?archived.map(x=>card(x,true)).join(''):'<div class="empty">Завершённые списки появятся здесь.</div>';
+}
+window.addChecklistItem=(event,id)=>{event.preventDefault();const input=$('item-'+id),value=input.value.trim();if(!value)return;const list=checklists.find(x=>x.id===id);if(!list||list.status==='done')return;list.items.push({id:Date.now(),text:value,done:false});persistLists()};
+window.toggleChecklistItem=(listId,itemId)=>{const list=checklists.find(x=>x.id===listId);if(!list||list.status==='done')return;const item=list.items.find(x=>x.id===itemId);if(!item)return;item.done=!item.done;if(list.items.length&&list.items.every(x=>x.done)){list.status='done';list.completedAt=new Date().toISOString()}persistLists()};
+window.restoreChecklist=id=>{const list=checklists.find(x=>x.id===id);if(!list)return;list.status='active';list.items.forEach(x=>x.done=false);delete list.completedAt;persistLists()};
+window.deleteChecklist=id=>{if(!confirm('Удалить этот список и все его пункты?'))return;checklists=checklists.filter(x=>x.id!==id);persistLists()};
+$('newListForm').addEventListener('submit',e=>{e.preventDefault();const input=$('newListTitle'),title=input.value.trim();if(!title)return;checklists.unshift({id:Date.now(),title,createdAt:new Date().toISOString(),status:'active',items:[]});input.value='';persistLists()});
+
 window.refreshIdeasFromAI=function(){try{ideas=JSON.parse(localStorage.getItem('im_ideas')||'[]');if(!Array.isArray(ideas))ideas=[];render()}catch(e){console.error('IDEA AI refresh failed',e)}};
 function addTask(id){const i=ideas.find(x=>x.id===id);const s=prompt('Какое действие нужно выполнить?');if(!s||!s.trim())return;i.tasks=i.tasks||[];i.tasks.push({id:Date.now(),text:s.trim(),done:false});persist()}
 function projectCard(i){return '<article class="project"><div class="project-top"><div><h4>'+esc(i.text)+'</h4><div class="meta"><span class="tag">'+esc(i.category||'Другое')+'</span><span class="tag '+(i.priority==1?'red':i.priority==3?'':'orange')+'">Приоритет '+(i.priority==1?'высокий':i.priority==3?'низкий':'средний')+'</span><span class="tag '+(i.status==='done'?'green':'')+'">'+(i.status==='done'?'Завершено':'В работе')+'</span>'+(i.startDate?'<span class="tag">Начало: '+esc(i.startDate)+'</span>':'')+((i.endDate||i.deadline)?'<span class="tag">Завершение: '+esc(i.endDate||i.deadline)+'</span>':'')+(i.budget?'<span class="tag">'+fmt(i.budget)+' ₽</span>':'')+'</div></div></div><div class="project-actions"><button class="mini" onclick="editIdea('+i.id+')">✎ Редактировать</button><button class="mini" onclick="addTask('+i.id+')">＋ Добавить задачу</button><button class="mini" onclick="toggle('+i.id+')">'+(i.status==='done'?'Вернуть в работу':'Завершить проект')+'</button><button class="mini" onclick="removeIdea('+i.id+')">Удалить</button></div></article>'}
@@ -281,13 +300,14 @@ $('tasksAll').innerHTML=visibleTasks.length?visibleTasks.map(t=>'<div class="tas
 $('taskSummary').textContent=visibleTasks.length+' показано · '+done+' выполнено · '+(tasks.length-done)+' осталось';
 $('aActive').textContent=active;$('aDone').textContent=finished;$('aRate').textContent=rate+'%';$('aBudget').textContent=fmt(budget)+' ₽';
 $('analyticsSummary').innerHTML='Всего идей и проектов: <b>'+ideas.length+'</b><br>Активных: <b>'+active+'</b><br>Завершено: <b>'+finished+'</b><br>Всего задач: <b>'+tasks.length+'</b><br>Выполнено задач: <b>'+done+'</b><br>Общий плановый бюджет: <b>'+fmt(budget)+' ₽</b>';
+renderLists();
 }
 window.addTask=addTask;
 window.toggle=id=>{const i=ideas.find(x=>String(x.id)===String(id));if(!i)return;const completing=i.status!=='done';i.status=completing?'done':'active';persist();if(completing){go('archive');}else{go('projects');}};
 window.removeIdea=id=>{if(confirm('Удалить проект и все его задачи?')){ideas=ideas.filter(i=>i.id!==id);persist()}};
 window.checkTask=(iid,tid)=>{const i=ideas.find(x=>x.id===iid);const t=(i.tasks||[]).find(t=>t.id===tid);if(t){t.done=!t.done;persist()}};
 $('save').onclick=()=>{const text=$('ideaText').value.trim();if(!text){alert('Введите описание идеи или проекта.');return}ideas.unshift({id:Date.now(),text,category:$('category').value,priority:$('priority').value,startDate:$('startDate').value,endDate:$('endDate').value,deadline:$('endDate').value,budget:$('budget').value,status:'active',tasks:[]});$('ideaText').value='';$('budget').value='';$('startDate').value='';$('endDate').value='';persist()};
-function exportBackup(){const a=document.createElement('a'),blob=new Blob([JSON.stringify({version:1,exportedAt:new Date().toISOString(),ideas},null,2)],{type:'application/json'});a.href=URL.createObjectURL(blob);a.download='idea-manager-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+function exportBackup(){const a=document.createElement('a'),blob=new Blob([JSON.stringify({version:2,exportedAt:new Date().toISOString(),ideas,checklists},null,2)],{type:'application/json'});a.href=URL.createObjectURL(blob);a.download='idea-manager-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 $('exportTop').onclick=exportBackup;
 $('importTop').onclick=()=>$('importFile').click();
 $('importFile').addEventListener('change',async e=>{
@@ -300,17 +320,18 @@ $('importFile').addEventListener('change',async e=>{
   const current=Array.isArray(ideas)?ideas:[];
   const ids=new Set(current.map(x=>String(x.id)));
   const additions=incoming.filter(x=>!ids.has(String(x.id)));
-  const backup={version:1,exportedAt:new Date().toISOString(),ideas:current};
+  const backup={version:2,exportedAt:new Date().toISOString(),ideas:current,checklists};
   const a=document.createElement('a'),blob=new Blob([JSON.stringify(backup,null,2)],{type:'application/json'});
   a.href=URL.createObjectURL(blob);a.download='idea-manager-before-restore.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500);
   ideas=current.concat(additions);
   localStorage.setItem('im_ideas',JSON.stringify(ideas));
-  render();
+  if(Array.isArray(parsed.checklists)){const known=new Set(checklists.map(x=>String(x.id)));checklists=checklists.concat(parsed.checklists.filter(x=>x&&x.id!=null&&!known.has(String(x.id))));localStorage.setItem(LISTS_KEY,JSON.stringify(checklists));}
+  render();renderLists();
   alert('Восстановление завершено. Добавлено записей: '+additions.length+'. Всего записей: '+ideas.length+'. Текущие записи сохранены; страховочная копия скачана.');
  }catch(err){alert('Не удалось восстановить резервную копию: '+err.message);}
  finally{e.target.value='';}
 });
-function go(p){page=p;document.querySelectorAll('.section').forEach(s=>s.classList.toggle('active',s.id===p));document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===p));$('crumb').textContent=({dashboard:'Обзор',projects:'Проекты',tasks:'Задачи',calendar:'Календарь',assistant:'IDEA AI',analytics:'Аналитика',archive:'Архив',assistant:'IDEA AI'})[p];}
+function go(p){page=p;document.querySelectorAll('.section').forEach(s=>s.classList.toggle('active',s.id===p));document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===p));$('crumb').textContent=({dashboard:'Обзор',projects:'Проекты',tasks:'Задачи',calendar:'Календарь',assistant:'IDEA AI',analytics:'Аналитика',lists:'Списки',archive:'Архив'})[p];}
 document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>go(b.dataset.page));
 document.querySelectorAll('[data-goto]').forEach(b=>b.onclick=()=>go(b.dataset.goto));
 document.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{filter=b.dataset.filter;document.querySelectorAll('[data-filter]').forEach(x=>x.classList.toggle('active',x===b));render()});
@@ -541,6 +562,6 @@ prevMonth.onclick=()=>{calDate.setMonth(calDate.getMonth()-1);renderCalendar()};
 <script>
 if ('serviceWorker' in navigator) {
  navigator.serviceWorker.addEventListener('controllerchange',()=>location.reload(),{once:true});
- addEventListener('load',async()=>{try{const r=await navigator.serviceWorker.register('./sw.js?v=21',{updateViaCache:'none'});await r.update()}catch(e){console.warn(e)}});
+ addEventListener('load',async()=>{try{const r=await navigator.serviceWorker.register('./sw.js?v=22',{updateViaCache:'none'});await r.update()}catch(e){console.warn(e)}});
 }
 </script></body></html>
