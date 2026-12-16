@@ -261,6 +261,23 @@ const fmt=n=>Number(n||0).toLocaleString('ru-RU');
 const allTasks=()=>ideas.flatMap(i=>(i.tasks||[]).map(t=>({...t,idea:i})));
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function persist(){localStorage.setItem('im_ideas',JSON.stringify(ideas));render()}
+
+function persistLists(){localStorage.setItem(LISTS_KEY,JSON.stringify(checklists));renderLists()}
+function renderLists(){
+ const active=checklists.filter(x=>x.status!=='done'),archived=checklists.filter(x=>x.status==='done');
+ $('activeListCount').textContent=active.length+' активных';$('archivedListCount').textContent=archived.length+' в архиве';
+ const card=(list,isArchived)=>{const items=Array.isArray(list.items)?list.items:[],done=items.filter(x=>x.done).length;
+  return '<article class="list-card"><div class="list-card-head"><div><h3>'+esc(list.title)+'</h3><div class="list-progress">'+done+' из '+items.length+' выполнено'+(isArchived?' · Завершено':'')+'</div></div>'+(isArchived?'<button class="mini" onclick="restoreChecklist('+list.id+')">Вернуть из архива</button>':'<button class="mini" onclick="deleteChecklist('+list.id+')">Удалить</button>')+'</div>'+(items.length?items.map(item=>'<label class="list-item '+(item.done?'done':'')+'"><input type="checkbox" '+(item.done?'checked':'')+(isArchived?' disabled':'')+' onchange="toggleChecklistItem('+list.id+','+item.id+')"><span>'+esc(item.text)+'</span></label>').join(''):'<div class="empty">Пока нет пунктов. Добавьте первый ниже.</div>')+(isArchived?'':'<form class="list-add-row" onsubmit="addChecklistItem(event,'+list.id+')"><input class="list-item-input" id="item-'+list.id+'" maxlength="180" placeholder="Добавить пункт..." required><button class="mini" type="submit">＋ Добавить</button></form>')+'</article>'
+ };
+ $('activeLists').innerHTML=active.length?active.map(x=>card(x,false)).join(''):'<div class="empty">Активных списков пока нет. Создайте первый список выше.</div>';
+ $('archivedLists').innerHTML=archived.length?archived.map(x=>card(x,true)).join(''):'<div class="empty">Завершённые списки появятся здесь.</div>';
+}
+window.addChecklistItem=(event,id)=>{event.preventDefault();const input=$('item-'+id),value=input.value.trim();if(!value)return;const list=checklists.find(x=>x.id===id);if(!list||list.status==='done')return;list.items.push({id:Date.now(),text:value,done:false});persistLists()};
+window.toggleChecklistItem=(listId,itemId)=>{const list=checklists.find(x=>x.id===listId);if(!list||list.status==='done')return;const item=list.items.find(x=>x.id===itemId);if(!item)return;item.done=!item.done;if(list.items.length&&list.items.every(x=>x.done)){list.status='done';list.completedAt=new Date().toISOString()}persistLists()};
+window.restoreChecklist=id=>{const list=checklists.find(x=>x.id===id);if(!list)return;list.status='active';list.items.forEach(x=>x.done=false);delete list.completedAt;persistLists()};
+window.deleteChecklist=id=>{if(!confirm('Удалить этот список и все его пункты?'))return;checklists=checklists.filter(x=>x.id!==id);persistLists()};
+$('newListForm').addEventListener('submit',e=>{e.preventDefault();const input=$('newListTitle'),title=input.value.trim();if(!title)return;checklists.unshift({id:Date.now(),title,createdAt:new Date().toISOString(),status:'active',items:[]});input.value='';persistLists()});
+
 window.refreshIdeasFromAI=function(){try{ideas=JSON.parse(localStorage.getItem('im_ideas')||'[]');if(!Array.isArray(ideas))ideas=[];render()}catch(e){console.error('IDEA AI refresh failed',e)}};
 function addTask(id){const i=ideas.find(x=>x.id===id);const s=prompt('Какое действие нужно выполнить?');if(!s||!s.trim())return;i.tasks=i.tasks||[];i.tasks.push({id:Date.now(),text:s.trim(),done:false});persist()}
 function projectCard(i){return '<article class="project"><div class="project-top"><div><h4>'+esc(i.text)+'</h4><div class="meta"><span class="tag">'+esc(i.category||'Другое')+'</span><span class="tag '+(i.priority==1?'red':i.priority==3?'':'orange')+'">Приоритет '+(i.priority==1?'высокий':i.priority==3?'низкий':'средний')+'</span><span class="tag '+(i.status==='done'?'green':'')+'">'+(i.status==='done'?'Завершено':'В работе')+'</span>'+(i.startDate?'<span class="tag">Начало: '+esc(i.startDate)+'</span>':'')+((i.endDate||i.deadline)?'<span class="tag">Завершение: '+esc(i.endDate||i.deadline)+'</span>':'')+(i.budget?'<span class="tag">'+fmt(i.budget)+' ₽</span>':'')+'</div></div></div><div class="project-actions"><button class="mini" onclick="editIdea('+i.id+')">✎ Редактировать</button><button class="mini" onclick="addTask('+i.id+')">＋ Добавить задачу</button><button class="mini" onclick="toggle('+i.id+')">'+(i.status==='done'?'Вернуть в работу':'Завершить проект')+'</button><button class="mini" onclick="removeIdea('+i.id+')">Удалить</button></div></article>'}
@@ -281,13 +298,14 @@ $('tasksAll').innerHTML=visibleTasks.length?visibleTasks.map(t=>'<div class="tas
 $('taskSummary').textContent=visibleTasks.length+' показано · '+done+' выполнено · '+(tasks.length-done)+' осталось';
 $('aActive').textContent=active;$('aDone').textContent=finished;$('aRate').textContent=rate+'%';$('aBudget').textContent=fmt(budget)+' ₽';
 $('analyticsSummary').innerHTML='Всего идей и проектов: <b>'+ideas.length+'</b><br>Активных: <b>'+active+'</b><br>Завершено: <b>'+finished+'</b><br>Всего задач: <b>'+tasks.length+'</b><br>Выполнено задач: <b>'+done+'</b><br>Общий плановый бюджет: <b>'+fmt(budget)+' ₽</b>';
+renderLists();
 }
 window.addTask=addTask;
 window.toggle=id=>{const i=ideas.find(x=>String(x.id)===String(id));if(!i)return;const completing=i.status!=='done';i.status=completing?'done':'active';persist();if(completing){go('archive');}else{go('projects');}};
 window.removeIdea=id=>{if(confirm('Удалить проект и все его задачи?')){ideas=ideas.filter(i=>i.id!==id);persist()}};
 window.checkTask=(iid,tid)=>{const i=ideas.find(x=>x.id===iid);const t=(i.tasks||[]).find(t=>t.id===tid);if(t){t.done=!t.done;persist()}};
 $('save').onclick=()=>{const text=$('ideaText').value.trim();if(!text){alert('Введите описание идеи или проекта.');return}ideas.unshift({id:Date.now(),text,category:$('category').value,priority:$('priority').value,startDate:$('startDate').value,endDate:$('endDate').value,deadline:$('endDate').value,budget:$('budget').value,status:'active',tasks:[]});$('ideaText').value='';$('budget').value='';$('startDate').value='';$('endDate').value='';persist()};
-function exportBackup(){const a=document.createElement('a'),blob=new Blob([JSON.stringify({version:1,exportedAt:new Date().toISOString(),ideas},null,2)],{type:'application/json'});a.href=URL.createObjectURL(blob);a.download='idea-manager-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+function exportBackup(){const a=document.createElement('a'),blob=new Blob([JSON.stringify({version:2,exportedAt:new Date().toISOString(),ideas,checklists},null,2)],{type:'application/json'});a.href=URL.createObjectURL(blob);a.download='idea-manager-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 $('exportTop').onclick=exportBackup;
 $('importTop').onclick=()=>$('importFile').click();
 $('importFile').addEventListener('change',async e=>{
@@ -300,17 +318,18 @@ $('importFile').addEventListener('change',async e=>{
   const current=Array.isArray(ideas)?ideas:[];
   const ids=new Set(current.map(x=>String(x.id)));
   const additions=incoming.filter(x=>!ids.has(String(x.id)));
-  const backup={version:1,exportedAt:new Date().toISOString(),ideas:current};
+  const backup={version:2,exportedAt:new Date().toISOString(),ideas:current,checklists};
   const a=document.createElement('a'),blob=new Blob([JSON.stringify(backup,null,2)],{type:'application/json'});
   a.href=URL.createObjectURL(blob);a.download='idea-manager-before-restore.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500);
   ideas=current.concat(additions);
   localStorage.setItem('im_ideas',JSON.stringify(ideas));
-  render();
+  if(Array.isArray(parsed.checklists)){const known=new Set(checklists.map(x=>String(x.id)));checklists=checklists.concat(parsed.checklists.filter(x=>x&&x.id!=null&&!known.has(String(x.id))));localStorage.setItem(LISTS_KEY,JSON.stringify(checklists));}
+  render();renderLists();
   alert('Восстановление завершено. Добавлено записей: '+additions.length+'. Всего записей: '+ideas.length+'. Текущие записи сохранены; страховочная копия скачана.');
  }catch(err){alert('Не удалось восстановить резервную копию: '+err.message);}
  finally{e.target.value='';}
 });
-function go(p){page=p;document.querySelectorAll('.section').forEach(s=>s.classList.toggle('active',s.id===p));document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===p));$('crumb').textContent=({dashboard:'Обзор',projects:'Проекты',tasks:'Задачи',calendar:'Календарь',assistant:'IDEA AI',analytics:'Аналитика',archive:'Архив',assistant:'IDEA AI'})[p];}
+function go(p){page=p;document.querySelectorAll('.section').forEach(s=>s.classList.toggle('active',s.id===p));document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===p));$('crumb').textContent=({dashboard:'Обзор',projects:'Проекты',tasks:'Задачи',calendar:'Календарь',assistant:'IDEA AI',analytics:'Аналитика',lists:'Списки',archive:'Архив'})[p];}
 document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>go(b.dataset.page));
 document.querySelectorAll('[data-goto]').forEach(b=>b.onclick=()=>go(b.dataset.goto));
 document.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{filter=b.dataset.filter;document.querySelectorAll('[data-filter]').forEach(x=>x.classList.toggle('active',x===b));render()});
